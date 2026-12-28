@@ -79,6 +79,7 @@ export const TaskBoard = ({
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const hasAutoScrolledRef = useRef(false);
+  const didDragCardRef = useRef(false);
   const today = useMemo(() => startOfDay(new Date()), []);
 
   const filteredTasks = useMemo(() => {
@@ -452,8 +453,12 @@ export const TaskBoard = ({
                       return (
                         <article
                           key={task.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Edit task: ${task.task_title}`}
                           draggable={!isBusy}
                           onDragStart={(e) => {
+                            didDragCardRef.current = true;
                             e.dataTransfer.setData("text/plain", task.id);
                             e.dataTransfer.effectAllowed = "move";
                             setDraggedTaskId(task.id);
@@ -461,10 +466,23 @@ export const TaskBoard = ({
                           onDragEnd={() => {
                             setDraggedTaskId(null);
                             setDropTargetStatus(null);
+                            setTimeout(() => {
+                              didDragCardRef.current = false;
+                            }, 0);
                           }}
-                          onClick={() => openSheet("task", task)}
+                          onClick={(e) => {
+                            if (didDragCardRef.current) return;
+                            openSheet("task", task, e.currentTarget);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openSheet("task", task, e.currentTarget);
+                            }
+                          }}
                           className={cn(
-                            "rounded-[10px] border border-white/10 bg-primary-light hover:border-white/25 p-3 space-y-2.5 cursor-pointer transition-all min-w-0",
+                            "rounded-[10px] border border-white/10 bg-primary-light hover:border-white/25 hover:bg-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected p-3 space-y-2.5 cursor-pointer transition-colors duration-150 min-w-0",
                             draggedTaskId === task.id && "opacity-45 scale-[0.98]",
                             isBusy && "opacity-60 pointer-events-none"
                           )}
@@ -721,10 +739,10 @@ export const TaskBoard = ({
                               >
                                 <button
                                   type="button"
-                                  onClick={() => openSheet("task", task)}
+                                  onClick={(e) => openSheet("task", task, e.currentTarget)}
                                   title={task.task_title}
                                   style={{ width: `${GANTT_LABEL_COL_WIDTH}px` }}
-                                  className="sticky left-0 z-20 shrink-0 border-r border-white/10 bg-Secondary hover:bg-primary-light px-3.5 flex items-center gap-2 text-left transition-colors cursor-pointer"
+                                  className="sticky left-0 z-20 shrink-0 border-r border-white/10 bg-Secondary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-Selected px-3.5 flex items-center gap-2 text-left transition-colors cursor-pointer"
                                 >
                                   <span className="flex-1 min-w-0 text-xs font-medium line-clamp-2 leading-snug">
                                     {task.task_title}

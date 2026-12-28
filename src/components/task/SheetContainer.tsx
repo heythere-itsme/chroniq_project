@@ -9,7 +9,8 @@ import { type SheetData, useSheetStore } from "@/lib/utils/SheetContext";
 import ChangeUserDetails from "../Settings/ChangeForm";
 
 const SheetContainer = () => {
-  const {isOpen, closeSheet, type, data} = useSheetStore()
+  const { isOpen, closeSheet, type, data, returnFocusEl, clearReturnFocus } =
+    useSheetStore();
 
   const getContent = (sheetData: SheetData) => {
     switch (type) {
@@ -31,9 +32,37 @@ const SheetContainer = () => {
   }
 
   return (
-    <Sheet open={isOpen} onOpenChange={closeSheet}>
-      <SheetContent>
-          <SheetTitle></SheetTitle>
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) closeSheet();
+      }}
+    >
+      <SheetContent
+        aria-describedby={undefined}
+        onCloseAutoFocus={(e) => {
+          if (returnFocusEl && returnFocusEl.isConnected) {
+            e.preventDefault();
+            returnFocusEl.focus();
+          }
+          clearReturnFocus();
+        }}
+      >
+        <SheetTitle className="sr-only">
+          {type === "task"
+            ? data && "task_title" in data
+              ? `Edit task: ${data.task_title}`
+              : "Create task"
+            : type === "meeting"
+            ? "Meeting details"
+            : type === "note"
+            ? "Note editor"
+            : type === "calendar"
+            ? "Calendar details"
+            : type === "user"
+            ? "Edit profile"
+            : "Details panel"}
+        </SheetTitle>
         {getContent(data)}
       </SheetContent>
     </Sheet>

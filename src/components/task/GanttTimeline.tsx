@@ -540,10 +540,10 @@ export const GanttTimeline = ({
                       {/* Sticky Left Task Cell */}
                       <button
                         type="button"
-                        onClick={() => openSheet("task", task)}
+                        onClick={(e) => openSheet("task", task, e.currentTarget)}
                         title={task.task_title}
                         style={{ width: `${GANTT_LABEL_COL_WIDTH}px` }}
-                        className="sticky left-0 z-20 shrink-0 border-r border-white/10 bg-Secondary hover:bg-primary-light px-3.5 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+                        className="sticky left-0 z-20 shrink-0 border-r border-white/10 bg-Secondary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-Selected px-3.5 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                       >
                         <span
                           className={cn("size-2 rounded-full shrink-0", style.dotClass)}
@@ -658,8 +658,8 @@ export const GanttTimeline = ({
                   >
                     <button
                       type="button"
-                      onClick={() => openSheet("task", task)}
-                      className="flex items-center gap-2 min-w-0 text-left hover:underline cursor-pointer"
+                      onClick={(e) => openSheet("task", task, e.currentTarget)}
+                      className="flex items-center gap-2 min-w-0 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected rounded-[4px] cursor-pointer"
                     >
                       <span
                         className={cn("size-2 rounded-full shrink-0", style.dotClass)}
@@ -683,7 +683,7 @@ export const GanttTimeline = ({
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => openSheet("task", task)}
+                        onClick={(e) => openSheet("task", task, e.currentTarget)}
                         className="h-7 px-2.5 text-xs border-white/15 bg-transparent hover:bg-primary-light cursor-pointer"
                       >
                         Edit

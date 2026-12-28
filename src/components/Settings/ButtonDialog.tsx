@@ -1,61 +1,28 @@
-'use client'
-import React from 'react'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { CircleArrowRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import type { UserProfile } from '@/index';
-import { deleteAcc } from '@/lib/utils/DeleteAcc';
-// import { handleAccDelete } from '@/lib/utils/TasknMeet';
+"use client";
 
-const ButtonDialog = ({data, type}: {data: UserProfile | null; type: string}) => {
+import type { UserProfile } from "@/index";
+import React from "react";
+import { Button } from "../ui/button";
+
+/**
+ * Self-serve account deletion depends on a Supabase Edge Function ("delete_user")
+ * that is not included/deployed in this repository. Keep the control honestly disabled
+ * rather than simulating a destructive action or showing a debug label.
+ */
+const ButtonDialog = ({ data }: { data: UserProfile | null }) => {
+  void data;
   return (
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] cursor-pointer transition hover:brightness-110 whitespace-nowrap",
-              type == "ok" ? "bg-Selected" : "bg-alert-accent"
-            )}
-          >
-            <span className="text-xs font-bold !text-black leading-normal">!Working</span>
-            <CircleArrowRight className="size-5 shrink-0" color="#000000" />
-          </button>
-        </AlertDialogTrigger>
-        <AlertDialogContent className="border-white/30">
-          <AlertDialogHeader>
-            <AlertDialogTitle>You really want to leave?</AlertDialogTitle>
-            <AlertDialogDescription className="!text-3 !text-text-secondary">
-              This action cannot be undone. This will permanently delete your
-              account and remove your data from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="bg-primary-light cursor-pointer hover:bg-primary-light/80">
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-alert-accent/60 cursor-pointer hover:bg-alert-accent/80"
-              onClick={() => {
-                if (data) deleteAcc({ data });
-              }}
-            >
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-  )
-}
+    <Button
+      type="button"
+      variant="outline"
+      disabled
+      aria-disabled="true"
+      title="Account deletion is not enabled yet"
+      className="h-9 px-4 w-full sm:w-auto border-alert-accent/30 bg-transparent text-xs font-medium text-alert-accent/70 cursor-not-allowed shrink-0 whitespace-nowrap disabled:opacity-60"
+    >
+      Delete account
+    </Button>
+  );
+};
 
-export default ButtonDialog
+export default ButtonDialog;

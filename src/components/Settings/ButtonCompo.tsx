@@ -1,28 +1,30 @@
-'use client'
-import React from 'react'
-import SheetContainer from '../task/SheetContainer'
-import { cn } from '@/lib/utils'
-import { CircleArrowRight } from 'lucide-react'
-import type { UserProfile } from '@/index'
-import { useSheetStore } from '@/lib/utils/SheetContext'
+"use client";
 
-const ButtonCompo = ({type, data} : {type: string; data: UserProfile | null}) => {
-    const {openSheet} = useSheetStore()
+import type { UserProfile } from "@/index";
+import { useSheetStore } from "@/lib/utils/SheetContext";
+import React from "react";
+import SheetContainer from "../task/SheetContainer";
+import { Button } from "../ui/button";
+
+const ButtonCompo = ({ data }: { data: UserProfile | null }) => {
+  const { openSheet } = useSheetStore();
+
   return (
     <>
-      <button
+      <Button
         type="button"
-        onClick={() => {
-          if (data) openSheet("user", data)
+        variant="outline"
+        disabled={!data}
+        onClick={(e) => {
+          if (data) openSheet("user", data, e.currentTarget);
         }}
-        className={cn('inline-flex items-center justify-center w-fit px-3.5 py-2 rounded-[10px] cursor-pointer transition hover:brightness-110', type == "ok" ? "bg-Selected" : "bg-alert-accent")}
-        aria-label="Edit user details"
+        className="h-9 px-4 w-full sm:w-auto border-white/10 bg-button-prim hover:bg-button-hover text-xs font-medium text-text-primary cursor-pointer shrink-0 whitespace-nowrap disabled:opacity-50"
       >
-        <CircleArrowRight className="size-5 shrink-0" color="#000000" />
-      </button>
+        Edit details
+      </Button>
       <SheetContainer />
     </>
-  )
-}
+  );
+};
 
-export default ButtonCompo
+export default ButtonCompo;

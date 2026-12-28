@@ -9,24 +9,40 @@ type SheetStore = {
   type: SheetType
   isOpen: boolean
   data: SheetData
-  openSheet: (type: SheetType, data?: SheetData) => void
+  returnFocusEl: HTMLElement | null
+  openSheet: (type: SheetType, data?: SheetData, triggerEl?: HTMLElement | null) => void
   closeSheet: () => void
+  clearReturnFocus: () => void
 }
 
-export const useSheetStore = create<SheetStore>((set) => ({
+export const useSheetStore = create<SheetStore>((set, get) => ({
   type: null,
   isOpen: false,
   data: null,
-  openSheet: (type, data = null) =>
+  returnFocusEl: null,
+  openSheet: (type, data = null, triggerEl) => {
+    const activeEl =
+      typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    const nextReturnFocus =
+      triggerEl !== undefined
+        ? triggerEl
+        : get().isOpen
+        ? get().returnFocusEl
+        : activeEl
     set({
       type,
       isOpen: true,
-      data
-    }),
+      data,
+      returnFocusEl: nextReturnFocus,
+    })
+  },
   closeSheet: () =>
     set({
       type: null,
       isOpen: false,
-      data: null
-    })
+      data: null,
+    }),
+  clearReturnFocus: () => set({ returnFocusEl: null }),
 }))

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, SquareArrowOutUpRight } from "lucide-react";
+import { ArrowRight, PanelRightOpen } from "lucide-react";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { meetingType, taskType } from "@/index";
@@ -32,11 +32,28 @@ const formattedMeetTime = !isTask
     })
   : null;
 
+  const title = isTask ? task.task_title : task.title;
+  const handleOpen = (el: HTMLElement) =>
+    openSheet(isTask ? "task" : "meeting", task, el);
+
   return (
-    <div className="px-3 flex flex-wrap sm:flex-nowrap gap-3 bg-primary-light border border-white/5 rounded-[8px] w-full min-w-0 items-center justify-between py-2.5">
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Open ${isTask ? "task" : "meeting"}: ${title}`}
+      onClick={(e) => handleOpen(e.currentTarget)}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleOpen(e.currentTarget);
+        }
+      }}
+      className="group px-3 flex flex-wrap sm:flex-nowrap gap-3 bg-primary-light hover:bg-button-hover border border-white/5 hover:border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected rounded-[8px] w-full min-w-0 items-center justify-between py-2.5 cursor-pointer transition-colors duration-150"
+    >
       <div className={cn("min-w-0 flex-1")}>
         <h4 className="truncate font-semibold text-sm">
-          {isTask ? task.task_title : task.title}
+          {title}
         </h4>
       </div>
 
@@ -54,14 +71,12 @@ const formattedMeetTime = !isTask
         {isTask ? task.task_description : task.venue}
       </span>
 
-      <button
-        type="button"
-        aria-label={`Open ${isTask ? "task" : "meeting"}`}
-        onClick={() => openSheet(`${isTask ? "task" : "meeting"}`, task)}
-        className="rounded-[6px] p-1 text-text-secondary hover:text-text-primary hover:bg-Secondary transition-colors shrink-0 cursor-pointer"
+      <span
+        aria-hidden="true"
+        className="rounded-[6px] p-1 text-text-secondary group-hover:text-text-primary transition-colors shrink-0"
       >
-        <SquareArrowOutUpRight className="size-4" />
-      </button>
+        <PanelRightOpen className="size-4" />
+      </span>
     </div>
   );
 };

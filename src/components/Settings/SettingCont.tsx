@@ -1,53 +1,100 @@
-import { cn } from '@/lib/utils'
-import { CircleArrowRight, LockKeyhole, type LucideIcon, UserRoundCog, UserRoundX } from 'lucide-react'
-import React, { Suspense } from 'react'
-import Link from 'next/link'
-import SettingPop from './SettingPop'
-import SettingDialog from './SettingDialog'
-import { Skeleton } from '../ui/skeleton'
+import { LockKeyhole, UserRoundCog, UserRoundX } from "lucide-react";
+import React, { Suspense } from "react";
+import { Skeleton } from "../ui/skeleton";
+import { ChangePasswordDialog } from "./ChangePasswordDialog";
+import { PreferencesSection } from "./PreferencesSection";
+import SettingDialog from "./SettingDialog";
+import SettingPop from "./SettingPop";
 
-const SettingCardFallback = ({ type }: { type: string }) => (
+const SettingRowFallback = () => (
   <div
     aria-hidden="true"
-    className={cn(
-      'rounded-[12px] border border-white/10 p-4 flex flex-col justify-between gap-6 w-full sm:w-[270px] min-h-[132px]',
-      type === "ok" ? "bg-Selected/5" : "bg-alert-accent/5"
-    )}
+    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5"
   >
-    <div className="flex items-center justify-between gap-4">
-      <Skeleton height={20} width="65%" />
-      <Skeleton width={28} height={28} rounded="circle" />
+    <div className="flex items-start gap-3 min-w-0 flex-1">
+      <Skeleton width={36} height={36} rounded="bar" />
+      <div className="flex-1 min-w-0 space-y-2">
+        <Skeleton height={14} width="32%" />
+        <Skeleton height={12} width="64%" />
+      </div>
     </div>
-    <Skeleton width={52} height={36} rounded="bar" />
+    <Skeleton width={116} height={36} rounded="bar" />
   </div>
 );
 
-const SettingBlock = ({title, icon: Icon, type} : {onClick?: () => void; title: string; type: string; icon: LucideIcon}) => {
-    return (
-        <div className={cn('rounded-[12px] border border-white/10 p-4 flex flex-col justify-between gap-6 w-full sm:w-[270px] min-h-[132px]', type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5")}>
-            <div className='flex items-center justify-between gap-4'>
-              <h3 className='font-medium text-lg leading-snug'>{title}</h3>
-              <Icon className='size-7 shrink-0' />
-            </div>
-            <Link href={"/passwordreset"} className={cn('inline-flex items-center justify-center w-fit px-3.5 py-2 rounded-[10px] cursor-pointer transition hover:brightness-110', type == "ok" ? "bg-Selected" : "bg-alert-accent")}>
-              <CircleArrowRight className='size-5 shrink-0' color='#000000' />
-            </Link>
-        </div>
-    )
-}
-
 const SettingCont = () => {
   return (
-    <div className='my-5 flex flex-wrap gap-4'>
-      <SettingBlock title='Change Password' icon={LockKeyhole} type='ok' />
-      <Suspense fallback={<SettingCardFallback type='ok' />}>
-        <SettingPop type="ok" title='Change UserDetails' icon={UserRoundCog} />
-      </Suspense>
-      <Suspense fallback={<SettingCardFallback type='no' />}>
-        <SettingDialog type='no' title='Delete Account' icon={UserRoundX} />
-      </Suspense>
-    </div>
-  )
-}
+    <div className="space-y-6">
+      {/* Account & Profile */}
+      <section className="space-y-2.5" aria-labelledby="settings-account-heading">
+        <h3
+          id="settings-account-heading"
+          className="text-xs font-semibold uppercase tracking-wider text-text-secondary px-1"
+        >
+          Account &amp; Profile
+        </h3>
+        <div className="rounded-[12px] border border-white/10 bg-Secondary">
+          <Suspense fallback={<SettingRowFallback />}>
+            <SettingPop
+              title="Profile Details"
+              description="Update your display name, username, and avatar."
+              icon={UserRoundCog}
+            />
+          </Suspense>
+        </div>
+      </section>
 
-export default SettingCont
+      {/* Security */}
+      <section className="space-y-2.5" aria-labelledby="settings-security-heading">
+        <h3
+          id="settings-security-heading"
+          className="text-xs font-semibold uppercase tracking-wider text-text-secondary px-1"
+        >
+          Security
+        </h3>
+        <div className="rounded-[12px] border border-white/10 bg-Secondary">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-primary-light text-text-primary">
+                <LockKeyhole className="size-4 shrink-0" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-text-primary">
+                  Password
+                </p>
+                <p className="text-xs text-text-secondary mt-0.5">
+                  Keep your account secure with a strong, unique password.
+                </p>
+              </div>
+            </div>
+            <ChangePasswordDialog />
+          </div>
+        </div>
+      </section>
+
+      {/* Preferences (real persisted state) */}
+      <PreferencesSection />
+
+      {/* Danger Zone (isolated at bottom) */}
+      <section className="space-y-2.5 pt-2" aria-labelledby="settings-danger-heading">
+        <h3
+          id="settings-danger-heading"
+          className="text-xs font-semibold uppercase tracking-wider text-alert-accent px-1"
+        >
+          Danger Zone
+        </h3>
+        <div className="rounded-[12px] border border-alert-accent/25 bg-alert-accent/[0.04]">
+          <Suspense fallback={<SettingRowFallback />}>
+            <SettingDialog
+              title="Delete Account"
+              description="Permanently remove your account and associated workspace data. This action cannot be undone."
+              icon={UserRoundX}
+            />
+          </Suspense>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default SettingCont;

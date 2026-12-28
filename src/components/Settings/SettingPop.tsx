@@ -1,20 +1,32 @@
-import { getUserDetails } from "@/lib/(fetchings)/fetch"
-import ButtonCompo from "./ButtonCompo"
-import { cn } from "@/lib/utils"
+import { getUserDetails } from "@/lib/(fetchings)/fetch";
 import type { LucideIcon } from "lucide-react";
+import ButtonCompo from "./ButtonCompo";
 
-const SettingPop = async ({type, title, icon: Icon} : {type: string; title: string; icon: LucideIcon}) => {
-    const user = await getUserDetails()
+const SettingPop = async ({
+  title,
+  description,
+  icon: Icon,
+}: {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}) => {
+  const user = await getUserDetails();
 
   return (
-    <div className={cn('rounded-[12px] border border-white/10 p-4 flex flex-col justify-between gap-6 w-full sm:w-[270px] min-h-[132px]', type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5")}>
-        <div className='flex items-center justify-between gap-4'>
-            <h3 className='font-medium text-lg leading-snug'>{title}</h3>
-            <Icon className='size-7 shrink-0' />
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5">
+      <div className="flex items-start gap-3 min-w-0">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-primary-light text-text-primary">
+          <Icon className="size-4 shrink-0" />
         </div>
-        <ButtonCompo type={type} data={user} />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-text-primary">{title}</p>
+          <p className="text-xs text-text-secondary mt-0.5">{description}</p>
+        </div>
+      </div>
+      <ButtonCompo data={user} />
     </div>
-  )
-}
+  );
+};
 
-export default SettingPop
+export default SettingPop;

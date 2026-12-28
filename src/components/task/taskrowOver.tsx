@@ -1,7 +1,7 @@
 import {
   ArrowRightIcon,
   Ellipsis,
-  SquareArrowOutUpRight,
+  PanelRightOpen,
   SquarePen,
   Trash,
 } from "lucide-react";
@@ -20,6 +20,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSheetStore } from "@/lib/utils/SheetContext";
+
+const INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, [role="checkbox"], [role="menuitem"], [data-slot="checkbox"]';
+
+function isNestedInteractive(
+  target: EventTarget | null,
+  currentTarget: EventTarget | null
+) {
+  if (!(target instanceof HTMLElement)) return false;
+  const hit = target.closest(INTERACTIVE_SELECTOR);
+  return Boolean(hit && hit !== currentTarget);
+}
 
 const getStatusTag = (task : taskType) => {
   switch (task.activity_status) {
@@ -68,18 +80,40 @@ const dateFxn = (task : taskType) => {
 export const TaskRowOverview = ({ data }: { data: taskType }) => {
   const { data: fetchedSubTask } = useSSubTasks({ Tid: data?.id });
   const { date_end, date_start } = dateFxn(data);
-  const {openSheet} = useSheetStore()
-  const query = useQueryClient()
+  const { openSheet } = useSheetStore();
+  const query = useQueryClient();
+
+  const handleOpen = (el: HTMLElement) => openSheet("task", data, el);
 
   return (
-    <div className="rounded-[8px] px-4 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 transition-colors cursor-context-menu pt-2.5 pb-3 space-y-2">
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Edit task: ${data.task_title}`}
+      onClick={(e) => {
+        if (isNestedInteractive(e.target, e.currentTarget)) return;
+        handleOpen(e.currentTarget);
+      }}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleOpen(e.currentTarget);
+        }
+      }}
+      className="group rounded-[8px] px-4 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 hover:bg-primary-light/60 active:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected transition-colors duration-150 cursor-pointer pt-2.5 pb-3 space-y-2"
+    >
       {/* Upper */}
       <div className="flex flex-wrap gap-2 items-center justify-between">
         <div className="flex gap-2.5 items-center min-w-0">
           <Checkbox
+            aria-label={`Mark "${data.task_title}" as ${data.is_completed ? "incomplete" : "complete"}`}
             className="hover:bg-Selected hover:opacity-70 bg-white h-5 w-5 !rounded-[4px] shrink-0"
             checked={data.is_completed}
-            onClick={() => handleCheck({ task: data, table: "tasks", query })}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCheck({ task: data, table: "tasks", query });
+            }}
           />
           <h4 className="truncate font-medium px-1 min-w-0 max-w-[260px]">
             {data.task_title}
@@ -121,7 +155,19 @@ export const TaskRowOverview = ({ data }: { data: taskType }) => {
             <Tags name="SubTasks" color="hsl(0,0%,15%)" />
           )}
           <h4 className="text-sm tabular-nums">{data.completion_per}% Completed</h4>
-          <SquareArrowOutUpRight onClick={() => openSheet('task', data)} className="cursor-pointer size-4 text-text-secondary hover:text-text-primary transition-colors"/>
+          <button
+            type="button"
+            aria-label={`Open details for ${data.task_title}`}
+            title="Open details"
+            onClick={(e) => {
+              e.stopPropagation();
+              const row = e.currentTarget.closest('[role="button"]') as HTMLElement | null;
+              openSheet("task", data, row ?? e.currentTarget);
+            }}
+            className="rounded-[5px] p-1 text-text-secondary group-hover:text-text-primary hover:bg-white/10 transition-colors duration-150 cursor-pointer"
+          >
+            <PanelRightOpen className="size-4 shrink-0" />
+          </button>
         </div>
       </div>
     </div>
@@ -133,14 +179,36 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
   const { openSheet } = useSheetStore();
   const query = useQueryClient();
 
+  const handleOpen = (el: HTMLElement) => openSheet("task", data, el);
+
   return (
     <div className="flex items-center justify-between w-full gap-2 min-w-0">
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`Edit task: ${data.task_title}`}
+        onClick={(e) => {
+          if (isNestedInteractive(e.target, e.currentTarget)) return;
+          handleOpen(e.currentTarget);
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen(e.currentTarget);
+          }
+        }}
+        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 hover:bg-primary-light/60 active:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected transition-colors duration-150 cursor-pointer px-3 rounded-[8px] py-2"
+      >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Checkbox
+            aria-label={`Mark "${data.task_title}" as ${data.is_completed ? "incomplete" : "complete"}`}
             className="bg-white border-black !rounded-[4px] hover:!bg-Selected border size-5 shrink-0"
             checked={data.is_completed}
-            onClick={() => handleCheck({ task: data, table: "tasks", query })}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCheck({ task: data, table: "tasks", query });
+            }}
           />
           <h4 className="truncate min-w-0 text-sm font-medium">{data.task_title}</h4>
         </div>
@@ -187,13 +255,17 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
           <button
             type="button"
             aria-label="Task actions"
+            onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
           >
             <Ellipsis className="size-4" />
           </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+        <DropdownMenuContent
+          onClick={(e) => e.stopPropagation()}
+          className="bg-Secondary border border-white/10 space-y-1"
+        >
           <DropdownMenuItem onClick={() => openSheet("task", data)} className="cursor-pointer gap-2">
             <SquarePen className="size-4 shrink-0" />
             Edit
@@ -225,14 +297,36 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
       })
     : "—";
 
+  const handleOpen = (el: HTMLElement) => openSheet("task", data, el);
+
   return (
     <div className="flex items-center justify-between w-full gap-2 min-w-0">
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`View or edit completed task: ${data.task_title}`}
+        onClick={(e) => {
+          if (isNestedInteractive(e.target, e.currentTarget)) return;
+          handleOpen(e.currentTarget);
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen(e.currentTarget);
+          }
+        }}
+        className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 hover:bg-primary-light/60 active:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-Selected transition-colors duration-150 cursor-pointer px-3 rounded-[8px] py-2"
+      >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Checkbox
+            aria-label={`Mark "${data.task_title}" as ${data.is_completed ? "incomplete" : "complete"}`}
             className="border-black size-5 shrink-0"
             checked={data.is_completed}
-            onClick={() => handleCheck({ task: data, table: "tasks", query })}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCheck({ task: data, table: "tasks", query });
+            }}
           />
           <h4 className="truncate min-w-0 text-sm font-medium">{data.task_title}</h4>
         </div>
@@ -277,13 +371,17 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
           <button
             type="button"
             aria-label="Task actions"
+            onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
           >
             <Ellipsis className="size-4" />
           </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+        <DropdownMenuContent
+          onClick={(e) => e.stopPropagation()}
+          className="bg-Secondary border border-white/10 space-y-1"
+        >
           <DropdownMenuItem onClick={() => openSheet("task", data)} className="cursor-pointer gap-2">
             <SquarePen className="size-4 shrink-0" />
             Edit
