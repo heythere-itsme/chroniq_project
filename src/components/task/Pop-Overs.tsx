@@ -29,10 +29,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSubTaskStore } from "@/lib/utils/Context";
 import { Checkbox } from "../ui/checkbox";
 import { handleDelete, HandleTasksSubmit } from "@/lib/utils/TasknMeet";
+import type { taskType } from "@/index";
 import { differenceInCalendarDays, isAfter } from "date-fns";
 import { SubTaskForm } from "./SubTaskForm";
 
-export const AddTaskPopOver = ({ task }: { task?: any }) => {
+export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
 
   const subTasks = useSubTaskStore((state) => state.subTasks);
   const setSubTasks = useSubTaskStore((state) => state.setSubTasks);
@@ -44,9 +45,9 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
     is_completed,
     completed_at,
   }: {
-    end_date: string;
+    end_date: string | Date;
     is_completed: boolean;
-    completed_at: Date | null;
+    completed_at?: Date | string | null;
   }) {
     const end = new Date(end_date);
 
@@ -58,10 +59,11 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
     }
 
     if (completed_at) {
-      const completed = dateFxn(completed_at);
+      const completedDate = new Date(completed_at);
+      const completed = dateFxn(completedDate);
 
-      if (isAfter(completed, end)) {
-        const lateDays = differenceInCalendarDays(completed, end);
+      if (isAfter(completedDate, end)) {
+        const lateDays = differenceInCalendarDays(completedDate, end);
         return `Late submission by ${lateDays} day${lateDays !== 1 ? "s" : ""}`;
       } else {
         return `Early completion @ ${completed}`;
@@ -80,7 +82,7 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
       is_public: false,
       start_date: undefined,
       end_date: undefined,
-      is_completed: undefined,
+      is_completed: false,
       activity_status: "Not Started",
     },
   });
@@ -90,11 +92,12 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
       form.reset({
         task_title: task.task_title ?? "",
         task_description: task.task_description ?? "",
-        task_priority: task.task_priority ?? "",
+        task_priority: task.task_priority ?? "High",
         is_public: task.is_public ?? false,
+        is_completed: task.is_completed ?? false,
         start_date: task.start_date ? new Date(task.start_date) : undefined,
         end_date: task.end_date ? new Date(task.end_date) : undefined,
-        activity_status: task.activity_status ?? "",
+        activity_status: task.activity_status ?? "Not Started",
       });
     }
   }, [task, form]);
@@ -102,12 +105,16 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
   const onSubmit = async (data: z.infer<typeof addTaskSchema>) => {
     const result = await HandleTasksSubmit({ data, subTasks, task });
     if (result) {
-    setSubTasks([]); // clear local state
-    toast.success("Task created successfully!");
-    await query.invalidateQueries({ queryKey: ["tasks"] });
-    await query.invalidateQueries({ queryKey: ["sub_tasks"] });
-    form.reset();
-  }
+      setSubTasks([]); // clear local state
+      toast.success(
+        task?.id ? "Task updated successfully!" : "Task created successfully!"
+      );
+      await query.invalidateQueries({ queryKey: ["tasks"] });
+      await query.invalidateQueries({ queryKey: ["sub_tasks"] });
+      if (!task?.id) {
+        form.reset();
+      }
+    }
   };
 
   const dateFxn = (date: Date) => {
@@ -187,7 +194,7 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                       >
                         <SelectTrigger className="bg-[hsl(0,0%,20%)] cursor-pointer !h-5 mt-1">
                           <ChevronDown strokeWidth={3} />
@@ -240,7 +247,7 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                       >
                         <SelectTrigger className="bg-[hsl(0,0%,20%)] cursor-pointer !h-5 mt-1">
                           <ChevronDown strokeWidth={3} />
@@ -310,8 +317,8 @@ export const AddTaskPopOver = ({ task }: { task?: any }) => {
                             to: form.watch("end_date"),
                           }}
                           onSelect={(range) => {
-                            form.setValue("start_date", range?.from);
-                            form.setValue("end_date", range?.to);
+                            if (range?.from) form.setValue("start_date", range.from);
+                            if (range?.to) form.setValue("end_date", range.to);
                           }}
                           initialFocus
                         />

@@ -1,15 +1,28 @@
-import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import { DEV_SESSION_COOKIE, isLocalDevMode } from "@/lib/supabase/config";
 import { createServer } from "@/lib/supabase/server";
 
-export async function POST(req: NextRequest) {
-  const supabase = await createServer();
-  const { user } = await req.json();
-
-  if (!user?.id || !user?.email) {
-    return NextResponse.json({ error: "Invalid user data" }, { status: 400 });
+export async function POST() {
+  if (isLocalDevMode()) {
+    const cookieStore = await cookies();
+    if (cookieStore.get(DEV_SESSION_COOKIE)?.value === "1") {
+      return NextResponse.json({ ok: true });
+    }
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // ✅ Check if user already exists by ID or email
+  const supabase = await createServer();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user?.id || !user?.email) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // ✅ Check if user already exists by ID
   const { data: existingUser, error: fetchError } = await supabase
     .from("user_info")
     .select("id")

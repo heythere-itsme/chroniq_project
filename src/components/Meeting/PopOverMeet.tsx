@@ -76,6 +76,15 @@ const PopOverMeet = ({ Meet }: { Meet?: meetingType }) => {
       : "00:00:00"
   );
 
+  useEffect(() => {
+    setTempDate(Meet?.date_time ? new Date(Meet.date_time) : undefined);
+    setTempTime(
+      Meet?.date_time
+        ? new Date(Meet.date_time).toTimeString().slice(0, 8)
+        : "00:00:00"
+    );
+  }, [Meet]);
+
   const dateFxn = (date: Date) => {
     return date.toLocaleDateString("en-GB", {
       month: "short",
@@ -103,10 +112,15 @@ const PopOverMeet = ({ Meet }: { Meet?: meetingType }) => {
   // Handle form submission
 
   const OnSubmit = async (data: z.infer<typeof addMeetings>) => {
-    await HandleMeetSubmit({ data, Meet });
-    toast.success("Meeting created successfully!");
+    const ok = await HandleMeetSubmit({ data, Meet });
+    if (!ok) return;
+    toast.success(Meet?.id ? "Meeting updated successfully!" : "Meeting created successfully!");
     query.invalidateQueries({ queryKey: ["meetings"] });
-    form.reset();
+    if (!Meet?.id) {
+      form.reset();
+      setTempDate(undefined);
+      setTempTime("00:00:00");
+    }
   };
 
   return (
@@ -176,7 +190,7 @@ const PopOverMeet = ({ Meet }: { Meet?: meetingType }) => {
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                       >
                         <SelectTrigger className="bg-[hsl(0,0%,20%)] cursor-pointer !h-5 mt-1">
                           <ChevronDown strokeWidth={3} />

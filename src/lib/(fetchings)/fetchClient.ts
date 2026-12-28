@@ -1,30 +1,31 @@
 'use client'
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useRef } from "react"
+import { type Dispatch, type SetStateAction, useEffect, useId, useRef } from "react"
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
 import { toast } from "sonner";
 
-const supabase = createClient()
-
 export const handleLogout = async ( ) => {
+    const supabase = createClient();
     const {error} = await supabase.auth.signOut();
     if (error) toast.error('Error')
 }
 
-export const checkSession = async (setIsLoggedIn: any) => {
+export const checkSession = async (setIsLoggedIn: Dispatch<SetStateAction<boolean>>) => {
+  const supabase = createClient();
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  if (session) {
-    setIsLoggedIn(true);
-  }
+  setIsLoggedIn(Boolean(session));
 };
 
 export const useData = ({table, date} : {table: string; date: string}) => {
   const queryClient = useQueryClient()
-  const channelRef = useRef<any>(null);
+  const channelId = useId();
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
   const fetchMeets = async () => {
+    const supabase = createClient();
     const { data, error } = await supabase.from(table).select("*").order(date, { ascending: true })
     if (error) throw error
     return data
@@ -37,31 +38,34 @@ export const useData = ({table, date} : {table: string; date: string}) => {
   })
 
   useEffect(() => {
+    const supabase = createClient();
     const channel = supabase
-      .channel(table)
+      .channel(`${table}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: table }, () => {
         queryClient.invalidateQueries({ queryKey: [table] })
       })
       .subscribe()
 
-       channelRef.current = channel;
+    channelRef.current = channel;
 
     return () => {
-      if(channelRef.current) {
-      supabase.removeChannel(channelRef.current);
-      channelRef.current = null;
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+        channelRef.current = null;
       }
     }
-  }, [queryClient, table])
+  }, [queryClient, table, channelId])
 
   return query
 }
 
 export const useSSubTasks = ({Tid}: {Tid: string | undefined}) => {
   const queryClient = useQueryClient();
-  const channelRef = useRef<any>(null);
+  const channelId = useId();
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
   const fetchSubTasks = async () => {
+    const supabase = createClient();
     const { data, error } = await supabase
       .from("sub_tasks")
       .select("*")
@@ -82,8 +86,9 @@ export const useSSubTasks = ({Tid}: {Tid: string | undefined}) => {
   useEffect(() => {
     if (!Tid || channelRef.current) return;
 
+    const supabase = createClient();
     const channel = supabase
-      .channel(`subtasks-realtime-${Tid}`)
+      .channel(`subtasks-realtime-${Tid}-${channelId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sub_tasks", filter: `task_id=eq.${Tid}` },
@@ -101,7 +106,7 @@ export const useSSubTasks = ({Tid}: {Tid: string | undefined}) => {
         channelRef.current = null;
       }
     };
-  }, [Tid, queryClient]);
+  }, [Tid, queryClient, channelId]);
 
   return query;
 };

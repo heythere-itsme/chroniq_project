@@ -31,7 +31,7 @@ const DisplayNote = ({ note } : {note: noteType}) => {
   if (!editor) return null;
 
   return (
-    <div className="bg-Secondary hover:bg-primary-light w-[300px] h-[350px] overflow-hidden space-y-2 relative rounded-[10px] shadow">
+    <div className="bg-Secondary hover:bg-primary-light border border-white/5 hover:border-white/15 transition-colors w-full h-[320px] overflow-hidden space-y-2 relative rounded-[10px] shadow">
       <div className="mx-4 mt-2 flex items-center justify-between">
         {note.title && (
           <h4>{note.title}</h4>

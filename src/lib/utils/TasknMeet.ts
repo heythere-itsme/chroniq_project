@@ -3,20 +3,24 @@ import { toast } from "sonner";
 import { addMeetings, addTaskSchema } from "./FormSchemas";
 import { z } from "zod";
 import { createClient } from "../supabase/client";
-import { meetingType, taskType } from "@/index";
+import type { meetingType, SubTask, taskType } from "@/index";
 import { formatSeconds } from "@/components/Timer/Segment";
-import { useQueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 
-const supabase = createClient();
+const stripSubTaskId = (subTask: SubTask) => {
+  const { sub_task_title, task_description, end_date, is_completed, priority } =
+    subTask;
+  return { sub_task_title, task_description, end_date, is_completed, priority };
+};
 
 const HandleTasksSubmit = async ({
   data,
-  subTasks,
+  subTasks = [],
   task,
 }: {
   data: z.infer<typeof addTaskSchema>;
-  subTasks?: any;
-  task: any;
+  subTasks?: SubTask[];
+  task?: taskType | null;
 }) => {
   const {
     task_description,
@@ -30,6 +34,7 @@ const HandleTasksSubmit = async ({
   } = data;
 
   if (task?.id) {
+    const supabase = createClient();
     const { error: updateError } = await supabase
       .from("tasks")
       .update({
@@ -46,24 +51,28 @@ const HandleTasksSubmit = async ({
 
     if (updateError) {
       toast.error(`Error updating task: ${updateError.message}`);
-      return;
+      return false;
     }
 
     if (subTasks.length > 0) {
-      const sanitizedSubTasks = subTasks.map(({ id, ...rest }) => rest);
-
-      await Promise.all(
-        sanitizedSubTasks.map((subTask) =>
+      const results = await Promise.all(
+        subTasks.map((subTask) =>
           supabase.from("sub_tasks").insert({
-            task_id: task?.id,
-            ...subTask,
+            task_id: task.id,
+            ...stripSubTaskId(subTask),
           })
         )
       );
+      const subTaskError = results.find((res) => res.error)?.error;
+      if (subTaskError) {
+        toast.error(`Error adding subtasks: ${subTaskError.message}`);
+        return false;
+      }
     }
 
     return true;
   } else {
+    const supabase = createClient();
     const {
       data: { user },
       error: authError,
@@ -71,7 +80,7 @@ const HandleTasksSubmit = async ({
 
     if (authError || !user) {
       toast.error("User not authenticated");
-      return;
+      return false;
     }
 
     const { data: taskid, error: insertError } = await supabase
@@ -84,26 +93,31 @@ const HandleTasksSubmit = async ({
         start_date,
         end_date,
         is_public,
+        is_completed,
         activity_status,
       })
       .select("id")
       .single();
 
-    if (insertError) {
-      toast.error(`Error inserting task: ${insertError.message}`);
-      return;
+    if (insertError || !taskid?.id) {
+      toast.error(`Error inserting task: ${insertError?.message ?? "Unknown error"}`);
+      return false;
     }
 
     if (subTasks.length > 0) {
-      const sanitizedSubTasks = subTasks.map(({ id, ...rest }) => rest);
-      await Promise.all(
-        sanitizedSubTasks.map((subTask) =>
+      const results = await Promise.all(
+        subTasks.map((subTask) =>
           supabase.from("sub_tasks").insert({
-            task_id: taskid?.id,
-            ...subTask,
+            task_id: taskid.id,
+            ...stripSubTaskId(subTask),
           })
         )
       );
+      const subTaskError = results.find((res) => res.error)?.error;
+      if (subTaskError) {
+        toast.error(`Error adding subtasks: ${subTaskError.message}`);
+        return false;
+      }
     }
     return true;
   }
@@ -114,11 +128,12 @@ const HandleMeetSubmit = async ({
   Meet,
 }: {
   data: z.infer<typeof addMeetings>;
-  Meet: any;
-}) => {
-  const { date_time, is_completed, title, description, venue } = data;
+  Meet?: meetingType | null;
+}): Promise<boolean> => {
+  const { date_time, is_completed, title, description, venue, priority } = data;
 
   if (Meet?.id) {
+    const supabase = createClient();
     const { error } = await supabase
       .from("meetings")
       .update({
@@ -127,11 +142,16 @@ const HandleMeetSubmit = async ({
         date_time,
         venue,
         is_completed,
+        priority,
       })
       .eq("id", Meet.id);
 
-    if (error) toast.error("Error Occured");
+    if (error) {
+      toast.error(`Error updating meeting: ${error.message}`);
+      return false;
+    }
   } else {
+    const supabase = createClient();
     const {
       data: { user },
       error: authError,
@@ -139,7 +159,7 @@ const HandleMeetSubmit = async ({
 
     if (authError || !user) {
       toast.error("User not authenticated");
-      return;
+      return false;
     }
 
     const { error: insertError } = await supabase.from("meetings").insert({
@@ -149,11 +169,15 @@ const HandleMeetSubmit = async ({
       date_time,
       is_completed,
       venue,
+      priority,
     });
 
-    if (insertError) toast.error("Error Occured");
+    if (insertError) {
+      toast.error(`Error creating meeting: ${insertError.message}`);
+      return false;
+    }
   }
-  toast.success("Success");
+  return true;
 };
 
 const handleCheck = async ({
@@ -163,8 +187,9 @@ const handleCheck = async ({
 }: {
   task: meetingType | taskType;
   table: string;
-  query: any;
+  query: QueryClient;
 }) => {
+  const supabase = createClient();
   const { error } = await supabase
     .from(table)
     .update({
@@ -173,7 +198,10 @@ const handleCheck = async ({
     })
     .eq("id", task.id);
 
-  if (error) toast.error(error.message);
+  if (error) {
+    toast.error(error.message);
+    return;
+  }
 
   query.invalidateQueries({ queryKey: [table] });
 };
@@ -185,33 +213,41 @@ const handleDelete = async ({
 }: {
   data: meetingType | taskType;
   table: string;
-  query: any;
+  query: QueryClient;
 }) => {
-  if (data) {
-    const { error } = await supabase
-      .from(table)
-      .update({
-        is_deleted: !data.is_deleted,
-        deleted_at: new Date().toISOString(),
-      })
-      .eq("id", data.id);
-    if (error) console.log(error, "Delete");
-    query.invalidateQueries({ queryKey: [table] });
-  } else {
+  if (!data) {
     toast.error("No data found");
+    return;
   }
+
+  const supabase = createClient();
+  const { error } = await supabase
+    .from(table)
+    .update({
+      is_deleted: !data.is_deleted,
+      deleted_at: new Date().toISOString(),
+    })
+    .eq("id", data.id);
+
+  if (error) {
+    console.error(error, "Delete");
+    toast.error(`Error updating item: ${error.message}`);
+    return;
+  }
+
+  toast.success(data.is_deleted ? "Restored" : "Moved to Trash");
+  query.invalidateQueries({ queryKey: [table] });
 };
 
 const handleUsedSeconds = async ({
-  timerName,
   totalUsed,
   id,
 }: {
-  timerName: string;
   totalUsed: number;
   id: string;
 }) => {
   // Pausing — update Supabase
+  const supabase = createClient();
   const { error } = await supabase
     .from("timer")
     .update({
@@ -222,11 +258,43 @@ const handleUsedSeconds = async ({
   if (error) console.error(error?.message);
 };
 
-const handleTimerDelete = async ({ id, query }: { id: string; query: any }) => {
+const handleTimerDelete = async ({
+  id,
+  query,
+}: {
+  id: string;
+  query: QueryClient;
+}) => {
+  const supabase = createClient();
   const { error } = await supabase.from("timer").delete().eq("id", id);
-  await query.invalidateQueries({ queryKey: ["timer"] })
+  if (error) {
+    console.error(error.message);
+    toast.error(`Error deleting timer: ${error.message}`);
+    return;
+  }
+  await query.invalidateQueries({ queryKey: ["timer"] });
+};
 
-  if (error) console.error(error.message);
+const updateTaskDates = async ({
+  id,
+  start_date,
+  end_date,
+}: {
+  id: string;
+  start_date: string;
+  end_date: string;
+}): Promise<{ ok: boolean; error?: string }> => {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("tasks")
+    .update({ start_date, end_date })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Error updating task dates:", error.message);
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
 };
 
 export {
@@ -236,4 +304,5 @@ export {
   HandleMeetSubmit,
   handleUsedSeconds,
   handleTimerDelete,
+  updateTaskDates,
 };

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type Timer = {
+export type Timer = {
   id?: string;
   name: string;
   total: number;
@@ -116,7 +116,11 @@ export const useTimerStore = create<TimerStore>((set, get) => ({
     const totalUsed = timer.used + elapsed;
 
     if (totalUsed >= timer.total) {
-      // Stop timer
+      // Stop timer and clear polling interval
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
       set((prev) => ({
         timers: {
           ...prev.timers,

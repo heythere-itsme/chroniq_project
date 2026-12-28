@@ -12,10 +12,10 @@ const addTaskSchema = z.object({
     task_title: z.string().min(1, 'Title is required'),
     task_description: z.string(),
     task_priority: z.string(),
-    is_public: z.boolean().default(false),
+    is_public: z.boolean(),
     start_date: z.date(),
     end_date: z.date(),
-    is_completed: z.boolean().default(false),
+    is_completed: z.boolean(),
     activity_status: z.string(),
 })
 

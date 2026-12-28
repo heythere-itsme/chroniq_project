@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
-const supabase = createClient();
-
 const schema = z
   .object({
     password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -30,6 +28,7 @@ export default function UpdatePasswordPage() {
   });
 
   const onSubmit = async (values: FormValues) => {
+    const supabase = createClient();
     const { error } = await supabase.auth.updateUser({
       password: values.password,
     });

@@ -3,22 +3,33 @@ import { meetingType, noteType, taskType } from "@/index";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { textAnimation } from "@/lib/utils/gsapAnimation";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { RotateCw, Trash } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
-const supabase = createClient();
+type TrashItem = taskType | meetingType | noteType;
+type ActionType = "Restore" | "Delete";
 
-const Config = {
+const getItemTitle = (item: TrashItem) =>
+  "task_title" in item ? item.task_title : item.title;
+
+const getItemTable = (item: TrashItem) => {
+  if ("text_data" in item) return "notes";
+  if ("title" in item) return "meetings";
+  return "tasks";
+};
+
+const Config: Record<ActionType, { text: string; className: string; Icon: typeof Trash }> = {
   Restore: {
     text: "Restore All",
     className: "bg-Selected",
-    Icon: Trash,
+    Icon: RotateCw,
   },
   Delete: {
     text: "Delete All",
     className: "bg-alert-accent",
-    Icon: RotateCw,
+    Icon: Trash,
   },
 };
 
@@ -26,7 +37,7 @@ const TrashButton = ({
   type,
   onClick,
 }: {
-  type: string;
+  type: ActionType;
   onClick: () => void;
 }) => {
   const { text, Icon, className } = Config[type];
@@ -52,30 +63,33 @@ const TrashButton = ({
   );
 };
 
+const invalidateTrashTables = async (queryClient: QueryClient) => {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+    queryClient.invalidateQueries({ queryKey: ["meetings"] }),
+    queryClient.invalidateQueries({ queryKey: ["notes"] }),
+  ]);
+};
+
 const handleRestore = async ({
   filtered,
+  queryClient,
 }: {
-  filtered: taskType[] | meetingType[] | noteType[];
+  filtered: TrashItem[];
+  queryClient: QueryClient;
 }) => {
   if (!filtered?.length) return toast.warning("Nothing to restore.");
+  const supabase = createClient();
   const results = await Promise.allSettled(
     filtered.map(async (res) => {
-      let table;
-      if ("text_data" in res) {
-        table = "notes";
-      } else if ("title" in res) {
-        table = "meetings";
-      } else {
-        table = "tasks";
-      }
-
+      const table = getItemTable(res);
       const { error } = await supabase
         .from(table)
         .update({ is_deleted: false })
         .eq("id", res.id);
 
       if (error) {
-        console.log(`Error restoring ${res.title || res.task_title}`);
+        throw new Error(`Error restoring ${getItemTitle(res)}: ${error.message}`);
       }
     })
   );
@@ -88,29 +102,25 @@ const handleRestore = async ({
   } else {
     toast.success("All items restored successfully!");
   }
+  await invalidateTrashTables(queryClient);
 };
 
 const handleAllDel = async ({
   filtered,
+  queryClient,
 }: {
-  filtered: taskType[] | meetingType[] | noteType[];
+  filtered: TrashItem[];
+  queryClient: QueryClient;
 }) => {
   if (!filtered?.length) return toast.warning("Nothing to Delete.");
+  const supabase = createClient();
   const results = await Promise.allSettled(
     filtered.map(async (del) => {
-      let table;
-      if ("text_data" in del) {
-        table = "notes";
-      } else if ("title" in del) {
-        table = "meetings";
-      } else {
-        table = "tasks";
-      }
-
+      const table = getItemTable(del);
       const { error } = await supabase.from(table).delete().eq("id", del.id);
 
       if (error) {
-        throw new Error(`Error deleting ${del.title || del.task_title}`);
+        throw new Error(`Error deleting ${getItemTitle(del)}: ${error.message}`);
       }
     })
   );
@@ -123,17 +133,19 @@ const handleAllDel = async ({
   } else {
     toast.success("All items deleted successfully!");
   }
+  await invalidateTrashTables(queryClient);
 };
 
 const ButtonSection = ({
   data
 }: {
-  data: { filtered: taskType[] | meetingType[] | noteType[] };
+  data: { filtered: TrashItem[] };
 }) => {
+  const queryClient = useQueryClient();
   return (
     <div className="flex items-center gap-5">
-      <TrashButton type="Delete" onClick={() => handleAllDel(data)} />
-      <TrashButton type="Restore" onClick={() => handleRestore(data)} />
+      <TrashButton type="Delete" onClick={() => handleAllDel({ ...data, queryClient })} />
+      <TrashButton type="Restore" onClick={() => handleRestore({ ...data, queryClient })} />
     </div>
   );
 };

@@ -13,10 +13,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CircleArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { UserProfile } from '@/index';
 import { deleteAcc } from '@/lib/utils/DeleteAcc';
 // import { handleAccDelete } from '@/lib/utils/TasknMeet';
 
-const ButtonDialog = ({data, type}) => {
+const ButtonDialog = ({data, type}: {data: UserProfile | null; type: string}) => {
   return (
       <AlertDialog>
         <AlertDialogTrigger>
@@ -44,7 +45,9 @@ const ButtonDialog = ({data, type}) => {
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-alert-accent/60 cursor-pointer hover:bg-alert-accent/80"
-              onClick={() => deleteAcc({data: data})}
+              onClick={() => {
+                if (data) deleteAcc({ data });
+              }}
             >
               Continue
             </AlertDialogAction>

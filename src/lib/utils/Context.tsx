@@ -1,13 +1,5 @@
 import { create } from "zustand";
-
-type SubTask = {
-  id: string;
-  sub_task_title: string;
-  task_description: string;
-  end_date: Date;
-  is_completed: boolean;
-  priority: string;
-};
+import type { SubTask } from "@/index";
 
 type SubTaskState = {
   subTasks: SubTask[];

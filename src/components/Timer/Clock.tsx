@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 import { useTimerStore } from "@/lib/utils/timerStore";
 import { formatSeconds } from "./Segment";
@@ -10,32 +9,18 @@ const Clock = () => {
   const radius = 90;
   const circumference = 2 * Math.PI * (radius - stroke / 2);
 
-  const { timers, currentTimer, setTimer, incrementTimer } = useTimerStore();
-  const timer = timers[currentTimer || "default"] || {};
-  const { name: timerName, isRunning = false, used = 0, total = 0, startTime = 0 } = timer;
-
-  const [tick, setTick] = useState(0);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { timers, currentTimer, setTimer } = useTimerStore();
+  const timer = timers[currentTimer || "default"];
+  const { name: timerName, isRunning = false, used = 0, total = 0, startTime = 0 } = timer ?? {};
 
   const elapsed = isRunning && startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
   const totalUsed = Math.min(used + elapsed, total);
   const offset = circumference - ((totalUsed / total) * circumference || 0);
 
-  // Setup interval for re-rendering
-  useEffect(() => {
-    if (isRunning) {
-      intervalRef.current = setInterval(() => {
-        setTick((t) => t + 1);
-        incrementTimer();
-      }, 1000);
-    }
-    return () => clearInterval(intervalRef.current!);
-  }, [isRunning, incrementTimer]);
-
   const handleStart = async () => {
-    if (!timerName) return;
-    if (isRunning) await handleUsedSeconds({timerName: timerName, totalUsed: totalUsed, id: timer.id});
-    
+    if (!timerName || !timer?.id) return;
+    if (isRunning) await handleUsedSeconds({ totalUsed, id: timer.id });
+
     setTimer();
   };
 

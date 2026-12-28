@@ -1,11 +1,11 @@
 import { cn } from '@/lib/utils'
-import { CircleArrowRight, LockKeyhole, UserRoundCog, UserRoundX } from 'lucide-react'
-import React, { JSX } from 'react'
+import { CircleArrowRight, LockKeyhole, type LucideIcon, UserRoundCog, UserRoundX } from 'lucide-react'
+import React from 'react'
 import Link from 'next/link'
 import SettingPop from './SettingPop'
 import SettingDialog from './SettingDialog'
 
-const SettingBlock = ({title, icon: Icon, type} : {onClick?: () => void; title: string; type: string; icon: JSX.Element}) => {
+const SettingBlock = ({title, icon: Icon, type} : {onClick?: () => void; title: string; type: string; icon: LucideIcon}) => {
     return (
         <div className={cn('rounded-xl py-2 px-5 w-fit space-y-10', type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5")}>
             <div className='flex items-center gap-20'>
@@ -21,7 +21,7 @@ const SettingBlock = ({title, icon: Icon, type} : {onClick?: () => void; title: 
 
 const SettingCont = () => {
   return (
-    <div className='ml-3 my-5 flex gap-5'>
+    <div className='my-5 flex flex-wrap gap-4'>
         <SettingBlock title='Change Password' icon={LockKeyhole} type='ok' />
         <SettingPop type="ok" title='Change UserDetails' icon={UserRoundCog} />
         <SettingDialog type='no' title='Delete Account' icon={UserRoundX} />

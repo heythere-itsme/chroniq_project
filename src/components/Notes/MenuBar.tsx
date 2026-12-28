@@ -6,13 +6,11 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
-  Code,
   Heading1,
   Heading2,
   Heading3,
   Highlighter,
   Italic,
-  ListTodo,
   Strikethrough,
 } from "lucide-react";
 
@@ -22,7 +20,7 @@ import ImagePopoverButton from "./AddImage";
 const MenuBar = ({ editor }: { editor: Editor | null }) => {
   if (!editor) return null;
 
-  const headings = [
+  const headings: Array<{ level: 1 | 2 | 3; icon: React.JSX.Element }> = [
     { level: 1, icon: <Heading1 /> },
     { level: 2, icon: <Heading2 /> },
     { level: 3, icon: <Heading3 /> },

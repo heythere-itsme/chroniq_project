@@ -6,6 +6,15 @@ const UserData = async () => {
   
 const user_data = await getUserDetails()
 
+  if (!user_data) {
+    return (
+      <div className="flex items-center gap-3">
+        <UserCircle size={40} />
+        <h3 className="font-semibold">Hey</h3>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-3">
       {user_data.avatar_url ? (

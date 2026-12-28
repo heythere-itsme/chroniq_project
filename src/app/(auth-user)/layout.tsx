@@ -14,29 +14,29 @@ export const metadata: Metadata = {
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="bg-primary-dark h-screen w-screen">
+    <div className="bg-primary-dark min-h-dvh w-full px-6 md:px-14 lg:px-24 pb-10 overflow-x-hidden">
       {/* Top */}
-      <div className="flex gap-2 px-50 h-fit pt-10 items-center">
+      <div className="flex gap-2.5 pt-8 items-center max-w-6xl mx-auto">
         <Image
-          className="h-fit"
+          className="h-auto"
           src="/chroniq.svg"
-          width={80}
+          width={52}
           height={40}
-          alt="Logo || Chroniq"
+          alt="ChroniQ Logo"
         />
-        <h1 className="font-main text-2 text-primary-light">ChroniQ</h1>
+        <h1 className="font-main !text-2xl sm:!text-3xl text-text-primary">ChroniQ</h1>
       </div>
-      <div className="flex justify-between items-center px-90 h-[calc(100vh-200px)]">
+      <div className="max-w-6xl mx-auto flex flex-col lg:flex-row justify-center lg:justify-between items-center gap-10 py-10 min-h-[calc(100dvh-140px)]">
         {/* Left */}
         <Image
-          className="h-fit fill-amber-200"
+          className="hidden lg:block h-auto w-[340px] xl:w-[420px]"
           src={"/chroniq.svg"}
-          width={450}
-          height={450}
-          alt="Logo || ChroniQ"
+          width={420}
+          height={420}
+          alt="ChroniQ"
         />
         {/* Right */}
-        <div>{children}</div>
+        <div className="w-full max-w-[440px]">{children}</div>
       </div>
     </div>
   );

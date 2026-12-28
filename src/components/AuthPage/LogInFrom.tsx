@@ -10,10 +10,18 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { LogInSchema } from "@/lib/utils/FormSchemas";
+import { isLocalDevMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/client";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 
-const supabase = createClient();
+const devMode = isLocalDevMode();
+
+const activeLoginSchema = devMode
+  ? z.object({
+      user_email: z.string().min(1, "Enter email or admin"),
+      user_password: z.string().min(1, "Password is required"),
+    })
+  : LogInSchema;
 
 const LogInFrom = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,22 +29,33 @@ const LogInFrom = () => {
   const togglePassword = () => setShowPassword((prev) => !prev);
   const router = useRouter();
 
-  const form = useForm<z.infer<typeof LogInSchema>>({
-    resolver: zodResolver(LogInSchema),
+  const form = useForm<z.infer<typeof activeLoginSchema>>({
+    resolver: zodResolver(activeLoginSchema),
     defaultValues: {
       user_email: "",
       user_password: "",
     },
   });
 
-  const onSubmit = async (data: z.infer<typeof LogInSchema>) => {
+  const onSubmit = async (data: z.infer<typeof activeLoginSchema>) => {
+    const supabase = createClient();
     await HandleLogInSubmit({ data, supabase, router });
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="auth space-y-1 relative">
-        <FormInput form={form} name="user_email" placeholder="Email Address" />
+        {devMode && (
+          <div className="mb-2 rounded-[8px] border border-hold-accent/40 bg-hold-accent/10 px-3 py-2 text-xs text-text-primary">
+            <strong>Local dev mode:</strong> Supabase <code>.env</code> is not set. Sign in with{" "}
+            <code>admin</code> / <code>admin</code> to test locally.
+          </div>
+        )}
+        <FormInput
+          form={form}
+          name="user_email"
+          placeholder={devMode ? "Email Address (or admin)" : "Email Address"}
+        />
         <FormInput
           form={form}
           name="user_password"

@@ -7,15 +7,16 @@ import {
 } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import type { Editor } from "@tiptap/react"
 import { ImagePlus } from "lucide-react"
 import { useState } from "react"
 
-export default function ImagePopoverButton({ editor }: { editor: any }) {
+export default function ImagePopoverButton({ editor }: { editor: Editor | null }) {
   const [url, setUrl] = useState("")
   const [open, setOpen] = useState(false)
 
   const insertImage = () => {
-    if (!url) return
+    if (!editor || !url) return
     editor.chain().focus().setImage({ src: url }).run()
     setUrl("")
     setOpen(false)

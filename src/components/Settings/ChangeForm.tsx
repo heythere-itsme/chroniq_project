@@ -13,8 +13,6 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
-const supabase = createClient()
-
 const formSchema = z.object({
   avatar_url: z.string().url("Must be a valid URL"),
   user_name: z.string().min(3, "At least 3 characters"),
@@ -73,6 +71,7 @@ const ChangeUserDetails = ({ data }: Props) => {
   };
 
   const onSubmit = async (values: FormValues) => {
+    const supabase = createClient();
     const isTaken = await isUsernameTaken(values.user_name, data.id);
 
     if (isTaken) {
@@ -86,13 +85,29 @@ const ChangeUserDetails = ({ data }: Props) => {
         avatar_url: values.avatar_url
     }).eq("id", data.id)
 
-    if (!error) toast.success("Data Updated")
+    if (error) {
+      toast.error(`Failed to update profile: ${error.message}`);
+      return;
+    }
+    toast.success("Data Updated")
     
   };
 
   const watchedUsername = watch("user_name");
   const watchedName = watch("name");
   const watchedAvatar = watch("avatar_url");
+
+  const isValidImageUrl = (value: string) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+  const previewAvatar = isValidImageUrl(watchedAvatar)
+    ? watchedAvatar
+    : data.avatar_url;
 
   return (
     <div>
@@ -101,7 +116,7 @@ const ChangeUserDetails = ({ data }: Props) => {
       <div className="bg-Secondary py-5 px-3 w-fit rounded-[4px] mx-auto">
         <div className="bg-primary-light w-fit flex gap-10 px-5 py-3 my-5 rounded-3xl">
           <Image
-            src={watchedAvatar || data.avatar_url}
+            src={previewAvatar}
             width={80}
             height={80}
             className="rounded-2xl"
@@ -118,7 +133,7 @@ const ChangeUserDetails = ({ data }: Props) => {
             <Label htmlFor="user_name" className="font-semibold w-18">
               Username
             </Label>
-            <Input {...register("user_name")} className="w-50" />
+            <Input id="user_name" {...register("user_name")} className="w-50" />
             {errors.user_name && (
               <p className="!text-red-500 text-sm">
                 {errors.user_name.message}
@@ -136,7 +151,7 @@ const ChangeUserDetails = ({ data }: Props) => {
             <Label htmlFor="name" className="font-semibold w-18">
               Name
             </Label>
-            <Input {...register("name")} className="w-50" />
+            <Input id="name" {...register("name")} className="w-50" />
             {errors.name && (
               <p className="!text-red-500 text-sm">{errors.name.message}</p>
             )}
@@ -146,7 +161,7 @@ const ChangeUserDetails = ({ data }: Props) => {
             <Label htmlFor="avatar_url" className="font-semibold">
               Avatar URL
             </Label>
-            <Input {...register("avatar_url")} className="w-120" />
+            <Input id="avatar_url" {...register("avatar_url")} className="w-full max-w-[440px]" />
             {errors.avatar_url && (
               <p className="!text-red-500 text-sm">
                 {errors.avatar_url.message}

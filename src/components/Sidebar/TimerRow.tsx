@@ -9,21 +9,21 @@ const TimerRow = () => {
     const {timers, currentTimer, setTimer} = useTimerStore()
     const timer = timers[currentTimer];
 
-    const usedTime = timer.startTime && timer.isRunning
+    const rawUsedTime = timer.startTime && timer.isRunning
     ? timer.used + Math.floor((Date.now() - timer.startTime) / 1000)
     : timer.used;
-    
-    const totalUsed = Math.min(timer.used + usedTime, timer.total);
+
+    const usedTime = Math.min(rawUsedTime, timer.total);
 
     const handleStart = async () => {
-    if (!timer.name) return;
-    if (timer.isRunning) await handleUsedSeconds({timerName: timer.name, totalUsed: totalUsed, id: timer.id});
-    
+    if (!timer.name || !timer.id) return;
+    if (timer.isRunning) await handleUsedSeconds({ totalUsed: usedTime, id: timer.id });
+
     setTimer();
   };
 
   return (
-    <div className='flex justify-between items-center bg-primary-light py-3 px-5 mx-auto w-80 rounded-[10px]'>
+    <div className='flex justify-between items-center bg-primary-light border border-white/10 py-3 px-4 w-full rounded-[10px]'>
         <div onClick={handleStart} className='cursor-pointer'>
         {timer.isRunning ? <Pause /> : <Play />}
         </div>

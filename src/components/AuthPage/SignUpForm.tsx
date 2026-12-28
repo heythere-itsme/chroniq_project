@@ -11,8 +11,6 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import FormInput from "../task/form-input";
 
-const supabase = createClient();
-
 const SignUpForm = () => {
   const router = useRouter();
 
@@ -26,7 +24,8 @@ const SignUpForm = () => {
   });
 
   const onSubmit = async (data: z.infer<typeof SignUpSchema>) => {
-    HandleSignUpSubmit({ data, supabase, router });
+    const supabase = createClient();
+    await HandleSignUpSubmit({ data, supabase, router });
   };
 
   return (

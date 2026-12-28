@@ -15,22 +15,29 @@ const TimerPopOver = () => {
     return !isNaN(num) && num >= 0 && num <= max && val.length <= 2;
   };
 
-const handleDayPlan = async ({ name, totalTime } : {name: string; totalTimer: string}) => {
-
+const handleDayPlan = async ({ name, totalTime } : {name: string; totalTime: string}) => {
   const {data: {user}, error} = await supabase.auth.getUser()
+  if (error || !user) {
+    setError("User not authenticated.");
+    return false;
+  }
 
   const {error : insertError} = await supabase.from("timer").insert({
-    user_id: user?.id,
+    user_id: user.id,
     name: name,
     total: totalTime,
     used: "00:00:00"
   })
 
-  if (insertError) console.error(insertError?.message)
-  
+  if (insertError) {
+    console.error(insertError.message)
+    setError(`Failed to save timer: ${insertError.message}`);
+    return false;
+  }
+  return true;
 };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -51,6 +58,11 @@ const handleDayPlan = async ({ name, totalTime } : {name: string; totalTimer: st
     const m = Number(minutes);
     const s = Number(seconds);
 
+    if (h === 0 && m === 0 && s === 0) {
+      setError("Timer duration must be greater than 00:00:00");
+      return;
+    }
+
     if (h === 24 && (m > 0 || s > 0)) {
       setError("Maximum allowed time is 24:00:00");
       return;
@@ -60,9 +72,8 @@ const handleDayPlan = async ({ name, totalTime } : {name: string; totalTimer: st
       .toString()
       .padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 
-    // ✅ Store in DB or Zustand
-    console.log("Saving:", { name, total: time });
-    handleDayPlan({name: name, totalTime: time})
+    const ok = await handleDayPlan({name: name.trim(), totalTime: time})
+    if (!ok) return;
 
     // Clear
     setName("");

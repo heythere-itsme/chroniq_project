@@ -7,9 +7,11 @@ import {
   startOfWeek,
   endOfWeek,
   addDays,
+  addMonths,
   format,
   isSameMonth,
   isSameDay,
+  subMonths,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import React, { useState } from "react";
@@ -24,12 +26,12 @@ const SidebarCalendar = () => {
   const { data: tasks = [] } = useData({ table: "tasks", date: "end_date" });
   const meetingDates = new Set(
     meetings
-      .filter((t) => !t.is_completed && !t.is_deleted)
+      .filter((t) => !t.is_completed && !t.is_deleted && Boolean(t.date_time))
       .map((m) => format(new Date(m.date_time), "yyyy-MM-dd"))
   );
   const task = new Set(
     tasks
-      .filter((t) => !t.is_completed && !t.is_deleted)
+      .filter((t) => !t.is_completed && !t.is_deleted && Boolean(t.end_date))
       .map((t) => format(new Date(t.end_date), "yyyy-MM-dd"))
   );
 
@@ -88,11 +90,11 @@ const SidebarCalendar = () => {
   }
 
   return (
-    <div className="w-80 mx-auto space-y-2 my-5">
+    <div className="w-full space-y-2 my-2">
       <div className="flex justify-between items-center mb-3 mx-4">
         <h4 className="font-semibold">{format(currentDate, "MMMM yyyy")}</h4>
         <div className="flex gap-2 items-center">
-          <button onClick={() => setCurrentDate(addDays(currentDate, -30))}>
+          <button onClick={() => setCurrentDate(subMonths(currentDate, 1))}>
             <ChevronLeft className="cursor-pointer" />
           </button>
           <h5
@@ -101,7 +103,7 @@ const SidebarCalendar = () => {
           >
             Today
           </h5>
-          <button onClick={() => setCurrentDate(addDays(currentDate, 30))}>
+          <button onClick={() => setCurrentDate(addMonths(currentDate, 1))}>
             <ChevronRight className="cursor-pointer" />
           </button>
         </div>

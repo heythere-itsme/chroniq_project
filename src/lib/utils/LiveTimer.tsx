@@ -1,4 +1,14 @@
-export const LiveElapsed = ({timers, currentTimer, name} : {timers: any; currentTimer: string; name: string }) => {
+import type { Timer } from "./timerStore";
+
+export const LiveElapsed = ({
+  timers,
+  currentTimer,
+  name,
+}: {
+  timers: Record<string, Timer>;
+  currentTimer: string;
+  name: string;
+}) => {
 
   const timerData = timers[name];
   const isActive = currentTimer === name;

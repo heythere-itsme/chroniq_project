@@ -1,10 +1,20 @@
 'use client'
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { LogInSchema, SignUpSchema } from "./FormSchemas";
 import { customAlphabet} from "nanoid";
 import { toast } from "sonner";
 
-const HandleSignUpSubmit = async ({ data, supabase, router } : {data:  z.infer<typeof SignUpSchema>; supabase: any; router:any}) => {
+const HandleSignUpSubmit = async ({
+  data,
+  supabase,
+  router,
+}: {
+  data: z.infer<typeof SignUpSchema>;
+  supabase: SupabaseClient;
+  router: AppRouterInstance;
+}) => {
     const nanoid = customAlphabet("1234567890abcdefghijklmnopqrstuvwxyz", 6);
     const generateRandomUsername = () => `u_${nanoid()}`;
 
@@ -47,7 +57,15 @@ const HandleSignUpSubmit = async ({ data, supabase, router } : {data:  z.infer<t
     router.push("/u/home");
   };
 
-const HandleLogInSubmit = async ({data, supabase, router } : {data:  z.infer<typeof LogInSchema>; supabase: any; router:any}) => {
+const HandleLogInSubmit = async ({
+  data,
+  supabase,
+  router,
+}: {
+  data: z.infer<typeof LogInSchema>;
+  supabase: SupabaseClient;
+  router: AppRouterInstance;
+}) => {
     const { user_email, user_password } = data;
 
     const { error } = await supabase.auth.signInWithPassword({

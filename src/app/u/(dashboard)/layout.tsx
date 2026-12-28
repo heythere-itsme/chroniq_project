@@ -1,5 +1,7 @@
 import DashboardSidebar from '@/components/DashboardPage/dashboard-Sidebar';
+import MobileNav from '@/components/DashboardPage/MobileNav';
 import RightSection from '@/components/DashboardPage/RightSection';
+import UserDetails from '@/components/DashboardPage/user-details';
 import { Metadata } from 'next';
 import React from 'react'
 
@@ -14,12 +16,13 @@ const DashBoardLayout = ({
   children: React.ReactNode
 }) => {
   return (
-    <div className='bg-primary-dark w-full h-screen flex justify-between'>
+    <div className='bg-primary-dark min-h-dvh lg:h-dvh w-full flex flex-col lg:flex-row overflow-x-hidden'>
+      <MobileNav userSlot={<UserDetails />} />
       <DashboardSidebar />
-      <section className='w-auto'>
+      <section className='flex-1 min-w-0 min-h-0 overflow-y-auto'>
         {children}
-        </section>
-        <RightSection />
+      </section>
+      <RightSection />
     </div>
   )
 }

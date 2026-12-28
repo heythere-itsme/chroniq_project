@@ -1,3 +1,4 @@
+import type { SubTask } from "@/index";
 import { format } from "date-fns";
 import React, { useState } from "react";
 import { Checkbox } from "../ui/checkbox";
@@ -25,9 +26,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 
-const supabase = createClient();
-
-const SubTaskRow = ({ task }: { task: any }) => {
+const SubTaskRow = ({ task }: { task: SubTask }) => {
   const queryClient = useQueryClient();
 
   const subTasks = useSubTaskStore((s) => s.subTasks);
@@ -42,6 +41,7 @@ const SubTaskRow = ({ task }: { task: any }) => {
   });
 
   const handleCheck = async (id: string) => {
+    const supabase = createClient();
     if (task.task_id) {
       const { error } = await supabase
         .from("sub_tasks")
@@ -49,14 +49,18 @@ const SubTaskRow = ({ task }: { task: any }) => {
         .eq("id", id);
       if (error) console.log(error);
     } else {
-      task.is_completed = !task.is_completed;
-      console.log(task.is_completed);
+      setSubTasks(
+        subTasks.map((t) =>
+          t.id === task.id ? { ...t, is_completed: !t.is_completed } : t
+        )
+      );
     }
     queryClient.invalidateQueries({ queryKey: ["sub_tasks"] });
     queryClient.invalidateQueries({ queryKey: ["tasks"] }); // i added this line
   };
 
   const handleDelete = async () => {
+    const supabase = createClient();
     if (task.task_id) {
       const { error } = await supabase
         .from("sub_tasks")
@@ -64,12 +68,13 @@ const SubTaskRow = ({ task }: { task: any }) => {
         .eq("id", task.id);
       if (error) console.log(error, "delete");
     } else {
-      setSubTasks(subTasks.filter((t: typeof task) => t.id !== task.id));
+      setSubTasks(subTasks.filter((t) => t.id !== task.id));
     }
     queryClient.invalidateQueries({ queryKey: ["sub_tasks"] });
   };
 
   const handleEditSubmit = async () => {
+    const supabase = createClient();
     if (task.task_id) {
       const { error } = await supabase
         .from("sub_tasks")
@@ -85,7 +90,7 @@ const SubTaskRow = ({ task }: { task: any }) => {
       }
     } else {
       setSubTasks(
-        subTasks.map((t: typeof task) => (t.id === task.id ? { ...t, ...editData } : t))
+        subTasks.map((t) => (t.id === task.id ? { ...t, ...editData } : t))
       );
     }
     setIsEditing(false);

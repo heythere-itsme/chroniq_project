@@ -15,7 +15,7 @@ const LogInPage = () => {
         <CredButton name="Sign In with GitHub" provider="github" Src="/icons/GitHub.png"/>
       </div>
       <Link href="/signUp">
-      <h5 className="!text-Selected">Already have an Account?</h5>
+      <h5 className="!text-Selected">Don&apos;t have an Account?</h5>
       </Link>
     </div>
   );

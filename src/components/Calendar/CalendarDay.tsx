@@ -1,7 +1,10 @@
 "use client";
+import type { meetingType, taskType } from "@/index";
 import { cn } from "@/lib/utils";
 import { isSameDay, isToday } from "date-fns";
 import React, { useMemo } from "react";
+
+type CalendarItem = taskType | meetingType;
 
 export default function CalendarDay({
   date,
@@ -11,33 +14,39 @@ export default function CalendarDay({
 }: {
   date: Date;
   isCurrentMonth: boolean;
-  tasks: any[];
+  tasks: CalendarItem[];
   onClick?: () => void;
 }) {
   const isTodayDate = isToday(date);
 
   const dayTasks = useMemo(() => {
-    return tasks.filter(
-      (task) =>
-        isSameDay(new Date(task.end_date || task.date_time), date) &&
+    return tasks.filter((task) => {
+      const itemDate = "end_date" in task ? task.end_date : task.date_time;
+      return (
+        Boolean(itemDate) &&
+        isSameDay(new Date(itemDate), date) &&
         !task.is_completed &&
         !task.is_deleted
-    );
+      );
+    });
   }, [tasks, date]);
 
   const visibleTasks = dayTasks.slice(0, 4);
   const extraCount = dayTasks.length - visibleTasks.length;
 
-  const renderTaskIndicator = (task: any) => (
-    <div key={task.id} className="flex items-center gap-2 truncate">
-      <div
-        className={`w-2 h-2 rounded-full ${
-          task.task_title ? "bg-green-500" : "bg-red-500"
-        }`}
-      />
-      <h5 className="truncate">{task.task_title || task.title}</h5>
-    </div>
-  );
+  const renderTaskIndicator = (task: CalendarItem) => {
+    const isTask = "task_title" in task;
+    return (
+      <div key={task.id} className="flex items-center gap-2 truncate">
+        <div
+          className={`w-2 h-2 rounded-full ${
+            isTask ? "bg-green-500" : "bg-red-500"
+          }`}
+        />
+        <h5 className="truncate">{isTask ? task.task_title : task.title}</h5>
+      </div>
+    );
+  };
 
   return (
     <div

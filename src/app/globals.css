@@ -4,13 +4,17 @@
 @custom-variant dark (&:is(.dark *));
 
 ::-webkit-scrollbar {
-  width: 2px;
+  width: 6px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: hsl(0, 0%, 30%);
-  border-radius: 8px;
+  background-color: hsl(0, 0%, 28%);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(0, 0%, 38%);
 }
 
 ::-webkit-scrollbar-track {
@@ -57,31 +61,36 @@
   @apply font-sec text-text-primary;
 }
 
+:focus-visible {
+  outline: 2px solid hsl(138, 61%, 42%);
+  outline-offset: 2px;
+}
+
 h1 {
-  @apply text-[48px];
+  @apply text-[32px] sm:text-[42px] lg:text-[48px] leading-tight;
 }
 
 h2 {
-  @apply text-1;
+  @apply text-[26px] sm:text-[32px] lg:text-1 leading-tight;
 }
 
 h3 {
-  @apply text-2;
+  @apply text-2 leading-snug;
 }
 
 h4 {
-  @apply text-3;
+  @apply text-3 leading-snug;
 }
 
 h5 {
-  @apply text-4;
+  @apply text-4 leading-snug;
 }
 
 .auth {
-  @apply flex flex-col gap-[10px];
+  @apply flex flex-col gap-[10px] w-full;
 
   Input {
-    @apply h-[44px] font-sec text-3 w-[300px];
+    @apply h-[44px] font-sec text-3 w-full max-w-[320px];
   }
 
   Button {
@@ -90,31 +99,30 @@ h5 {
 }
 
 .auth-block {
-  @apply h-fit w-fit py-8 px-20 bg-Secondary rounded-[10px] shadow-prim;
+  @apply h-fit w-full max-w-[440px] py-8 px-6 sm:px-12 bg-Secondary rounded-[12px] shadow-prim border border-white/10;
 }
 
 .landing-Page {
-  @apply h-screen bg-primary-dark;
-
+  @apply min-h-dvh bg-primary-dark overflow-x-hidden;
 }
 
 .sidebar {
-  @apply pt-[48px] space-y-[20px] flex flex-col items-center;
+  @apply pt-6 space-y-5 flex flex-col items-stretch w-full;
 
   > * {
-    @apply space-y-[12px];
+    @apply space-y-2;
   }
 }
 
 .SubTask-Row {
-  @apply flex items-center gap-2 bg-primary-light w-fit py-1 px-2 ml-2 rounded-[8px];
+  @apply flex items-center gap-2 bg-primary-light w-full max-w-full py-1.5 px-2.5 rounded-[8px] border border-white/5;
 }
 
 .popOverStyle {
-  @apply h-[800px] pl-5;
+  @apply min-h-0 h-full overflow-y-auto px-4 sm:px-5 pb-8 pt-2;
 
   Input {
-    @apply bg-Secondary rounded-[4px] w-[500px] h-fit py-2 hover:bg-primary-light;
+    @apply bg-Secondary rounded-[6px] w-full max-w-[520px] h-fit py-2 hover:bg-primary-light;
   }
 }
 

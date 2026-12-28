@@ -72,21 +72,21 @@ export const TaskRowOverview = ({ data }: { data: taskType }) => {
   const query = useQueryClient()
 
   return (
-    <div className="rounded-[8px] px-4 w-[1000px] bg-Secondary cursor-context-menu pt-2 pb-3">
+    <div className="rounded-[8px] px-4 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 transition-colors cursor-context-menu pt-2.5 pb-3 space-y-2">
       {/* Upper */}
-      <div className="flex gap-1 items-center justify-between pr-10">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
+        <div className="flex gap-2.5 items-center min-w-0">
           <Checkbox
-            className=" hover:bg-Selected hover:opacity-70 bg-white h-5 w-5 !rounded-[4px]"
+            className="hover:bg-Selected hover:opacity-70 bg-white h-5 w-5 !rounded-[4px] shrink-0"
             checked={data.is_completed}
             onClick={() => handleCheck({ task: data, table: "tasks", query })}
           />
-          <h4 className="w-[300px] overflow-ellipsis hover:overflow-auto px-2">
+          <h4 className="truncate font-medium px-1 min-w-0 max-w-[260px]">
             {data.task_title}
           </h4>
         </div>
 
-        <div className="flex gap-1 w-60">
+        <div className="flex flex-wrap gap-1.5 items-center">
           <div>{getStatusTag(data)}</div>
           <div>
             {data.task_priority == "High" ? (
@@ -103,25 +103,26 @@ export const TaskRowOverview = ({ data }: { data: taskType }) => {
               />
             )}
           </div>
-          
         </div>
 
-        <div className="flex gap-2 items-center w-50">
-          <h4>{date_start}</h4>
-          <ArrowRightIcon size={15} />
-          <h4>{date_end}</h4>
+        <div className="flex gap-1.5 items-center text-xs text-text-secondary shrink-0">
+          <h4 className="text-sm">{date_start}</h4>
+          <ArrowRightIcon size={14} />
+          <h4 className="text-sm">{date_end}</h4>
         </div>
       </div>
       {/* Lower */}
-      <div className="flex items-center justify-between">
-        <h4 className="w-[330px] overflow-ellipsis hover:overflow-auto !text-text-secondary mr-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="truncate text-sm !text-text-secondary min-w-0 flex-1">
           {data.task_description}
         </h4>
-        {Array.isArray(fetchedSubTask) && fetchedSubTask.length > 0 && (
+        <div className="flex items-center gap-3 shrink-0">
+          {Array.isArray(fetchedSubTask) && fetchedSubTask.length > 0 && (
             <Tags name="SubTasks" color="hsl(0,0%,15%)" />
           )}
-          <h4 className="w-90">{data.completion_per}% Completed</h4>
-          <SquareArrowOutUpRight onClick={() => openSheet('task', data)} className="cursor-pointer"/>
+          <h4 className="text-sm tabular-nums">{data.completion_per}% Completed</h4>
+          <SquareArrowOutUpRight onClick={() => openSheet('task', data)} className="cursor-pointer size-4 text-text-secondary hover:text-text-primary transition-colors"/>
+        </div>
       </div>
     </div>
   );
@@ -172,6 +173,8 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
                   key={user.id}
                   src={user.avatar_url}
                   alt={user.user_name}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 rounded-full border object-cover"
                 />
               ))}
@@ -207,11 +210,13 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
   const { date_start, date_end } = dateFxn(data);
   const { openSheet } = useSheetStore();
   const query = useQueryClient();
-  const completion = new Date(data.completed_at).toLocaleString('en-GB', {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-  })
+  const completion = data.completed_at
+    ? new Date(data.completed_at).toLocaleString('en-GB', {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      })
+    : "—";
 
   return (
     <div className="flex items-center justify-between w-full gap-2">
@@ -251,6 +256,8 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
                   key={user.id}
                   src={user.avatar_url}
                   alt={user.user_name}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 rounded-full border object-cover"
                 />
               ))}

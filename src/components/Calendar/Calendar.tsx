@@ -90,18 +90,19 @@ export default function Calendar() {
       </div>
       </div>
 
-      {/* Weekday Names */}
-        <div>
-      <div className="grid grid-cols-7 font-semibold text-center">
-        {WEEK_DAYS.map((day) => (
-          <div key={day} className="p-2">
-            {day}
+      {/* Weekday Names + Date Blocks */}
+      <div className="overflow-x-auto pb-2">
+        <div className="min-w-[680px]">
+          <div className="grid grid-cols-7 font-semibold text-center">
+            {WEEK_DAYS.map((day) => (
+              <div key={day} className="p-2 text-sm text-text-secondary">
+                {day}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* Date Blocks */}
-      <div>{rows}</div>
+          <div>{rows}</div>
+        </div>
       </div>
         <SheetContainer />
     </div>

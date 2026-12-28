@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as SheetPrimitive from "@radix-ui/react-dialog"
-import { ChevronRight, XIcon } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -58,11 +58,11 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          `bg-Secondary data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col !w-[650px] gap-4 transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 mr-5 rounded-[10px] mt-2`,
+          "bg-Secondary border-white/10 data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 shadow-xl",
           side === "right" &&
-            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full",
+            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-dvh w-full max-w-[650px] border-l sm:rounded-l-[12px]",
           side === "left" &&
-            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-dvh w-[280px] max-w-[85vw] border-r rounded-r-[12px]",
           side === "top" &&
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
@@ -72,8 +72,11 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-primary-light focus:ring-ring data-[state=open]:bg-Secondary absolute top-4 right-4 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none !rounded-[4px]">
-          <ChevronRight strokeWidth={3} />
+        <SheetPrimitive.Close
+          aria-label="Close panel"
+          className="text-text-secondary hover:text-text-primary hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-Selected absolute top-3.5 right-3.5 rounded-[6px] p-1 transition-colors disabled:pointer-events-none cursor-pointer"
+        >
+          <ChevronRight strokeWidth={2.5} className="size-5" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React from "react";
 import SubTaskRow from "./SubTaskRow";
 import { useSSubTasks } from "@/lib/(fetchings)/fetchClient";
 import { useSubTaskStore } from "@/lib/utils/Context";
@@ -53,6 +53,7 @@ export const AddSubTaskForm = () => {
     const newSubTask = {
       id: nanoid(),
       ...values,
+      is_completed: values.is_completed ?? false,
       end_date: new Date(values.end_date),
     };
     addSubTask(newSubTask)
@@ -198,7 +199,7 @@ export const AddSubTaskForm = () => {
   );
 };
 
-export const SubTaskForm = ({ id }: { id: string }) => {
+export const SubTaskForm = ({ id }: { id?: string }) => {
   const { data: tasks = [], error } = useSSubTasks({ Tid: id });
   const subTasks = useSubTaskStore((state) => state.subTasks);
 

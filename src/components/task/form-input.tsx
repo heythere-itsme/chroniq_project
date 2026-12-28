@@ -1,11 +1,17 @@
 "use client";
 import React from 'react'
+import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FormControl, FormField, FormItem, FormMessage } from '../ui/form'
 import { Input } from '../ui/input';
 
-export const FormInput = ({ form, name, placeholder, type = "text"}: {
-  form: any;
-  name: string;
+export const FormInput = <T extends FieldValues>({
+  form,
+  name,
+  placeholder,
+  type = "text",
+}: {
+  form: UseFormReturn<T>;
+  name: Path<T>;
   placeholder: string;
   type?: string;
 }) => {

@@ -5,15 +5,15 @@ import SideNotifi from "../Sidebar/SideNotifi";
 
 const RightSection = () => {
   return (
-    <div className="w-100 flex flex-col justify-between">
-      <h2 className="font-medium pt-2 px-2">
+    <aside className="hidden xl:flex flex-col justify-between w-80 shrink-0 h-dvh border-l border-white/10 bg-primary-dark/60 px-2 py-3 overflow-y-auto gap-4">
+      <h3 className="font-semibold px-2">
         {new Date().toLocaleString("en-GB", { month: "short", day: "2-digit" })}
         , {new Date().getFullYear()}
-      </h2>
+      </h3>
       <SidebarCalendar />
       <TimerRow />
       <SideNotifi />
-    </div>
+    </aside>
   );
 };
 

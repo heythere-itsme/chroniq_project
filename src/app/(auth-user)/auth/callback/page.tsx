@@ -4,19 +4,16 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
-const supabase = createClient();
-
 export default function AuthCallbackPage() {
   const router = useRouter();
 
   useEffect(() => {
+    const supabase = createClient();
     const handleOAuthRedirect = async () => {
       const {
         data: { session },
         error: sessionError,
       } = await supabase.auth.getSession();
-
-      console.log(session?.user)
 
       if (sessionError || !session?.user) {
         toast.error('No active session found.');
@@ -24,11 +21,9 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      // ✅ Call API route to insert/check user in DB
+      // ✅ Call API route to insert/check user in DB using server-verified session
       const res = await fetch('/api/ensure-user', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user: session.user }),
       });
 
       if (!res.ok) {

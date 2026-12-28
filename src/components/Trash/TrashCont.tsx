@@ -14,7 +14,7 @@ const TrashCont = () => {
 
   return (
     <div className="space-y-5 ml-5">
-        <ButtonSection data={filtered}  />
+        <ButtonSection data={{ filtered }}  />
         <ItemStack data={filtered} />
         <SheetContainer />
     </div>

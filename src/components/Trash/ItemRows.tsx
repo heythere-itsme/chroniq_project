@@ -70,19 +70,19 @@ const ItemRows = ({ type, data }: ItemRowsProps) => {
   return (
     <div
       className={cn(
-        "flex items-center justify-between border-l-4 rounded-[8px] py-1 px-3 w-2/3 bg-primary-light",
+        "flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-l-4 rounded-[8px] py-2 px-3 w-full bg-primary-light border-r border-t border-b border-r-white/5 border-t-white/5 border-b-white/5",
         border
       )}
     >
-      <div className="w-12">
+      <div className="w-14 shrink-0">
         <Tag name={label} />
       </div>
-      <h4 className="font-medium w-50 truncate">{Title}</h4>
-      <h5 className="!text-text-secondary w-80 truncate">{Description}</h5>
-      <h5 className="whitespace-nowrap text-sm">{formattedDate}</h5>
+      <h4 className="font-medium min-w-0 flex-1 truncate">{Title}</h4>
+      <h5 className="!text-text-secondary hidden sm:block min-w-0 flex-1 truncate">{Description}</h5>
+      <h5 className="whitespace-nowrap text-xs text-text-secondary tabular-nums shrink-0">{formattedDate}</h5>
       <SquareArrowOutUpRight
         onClick={() => openSheet(type, data)}
-        className="cursor-pointer"
+        className="cursor-pointer size-4 shrink-0 text-text-secondary hover:text-text-primary transition-colors"
       />
     </div>
   );

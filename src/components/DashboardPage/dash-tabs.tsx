@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
 import { ElasticAnimation } from "@/lib/utils/gsapAnimation";
-import React, { cloneElement, useRef } from "react";
+import React, { cloneElement, type JSX, useRef } from "react";
 
 export const TabDash = ({
   name,
@@ -22,20 +22,26 @@ export const TabDash = ({
   });
 
   return (
-    <div
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
       className={cn(
-        "w-fit px-2 py-1 cursor-pointer flex gap-2 rounded-[8px] items-center",
-        isActive ? "bg-Selected" : "hover:bg-Secondary"
+        "w-fit shrink-0 whitespace-nowrap px-2.5 py-1.5 cursor-pointer flex gap-2 rounded-[8px] items-center border transition-colors",
+        isActive
+          ? "bg-Selected border-Selected"
+          : "border-transparent hover:bg-Secondary hover:border-white/10"
       )}
       onClick={Click}
       onMouseEnter={() => ElasticAnimation(Textref)}
     >
       {coloredIcon}
-      <h5 className={cn(isActive && "!text-black font-bold")} 
-      ref={Textref}
+      <h5
+        className={cn("text-sm", isActive && "!text-black font-semibold")}
+        ref={Textref}
       >
         {name}
       </h5>
-    </div>
+    </button>
   );
 };

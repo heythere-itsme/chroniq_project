@@ -44,9 +44,9 @@ const MeetingTab = () => {
   };
 
   return (
-    <div>
-      <div className="flex justify-between pr-10">
-        <div className="flex space-x-3 pl-4 pb-2">
+    <div className="min-w-0 w-full">
+      <div className="flex flex-wrap items-center justify-between gap-3 pr-2 sm:pr-4">
+        <div role="tablist" aria-label="Meeting views" className="flex items-center gap-2 overflow-x-auto pb-2 min-w-0 max-w-full">
           {TabData.map(({ name, icon }) => (
             <TabDash
               key={name}
@@ -59,7 +59,7 @@ const MeetingTab = () => {
             />
           ))}
         </div>
-        <div className="flex">
+        <div className="flex shrink-0">
           <ButtonComponent
             name="New"
             type="add"
@@ -76,7 +76,7 @@ const MeetingTab = () => {
           />
         </div>
       </div>
-      <div className="px-5">{renderTab()}</div>
+      <div className="px-0 sm:px-2 min-w-0">{renderTab()}</div>
       <SheetContainer />
     </div>
   );

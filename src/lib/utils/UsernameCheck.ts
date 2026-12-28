@@ -8,7 +8,12 @@ export async function isUsernameTaken(username: string, currentUserId: string) {
     .from("user_info")
     .select("id")
     .eq("user_name", username)
-    .single(); 
+    .single();
+
+  if (error && error.code !== "PGRST116") {
+    console.error("Username check failed:", error.message);
+    throw error;
+  }
 
   if (data && data.id !== currentUserId) {
     return true; // username taken by someone else

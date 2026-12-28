@@ -12,8 +12,6 @@ import {useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
-const supabase = createClient()
-
 const PasswordResetPage = () => {
   const router = useRouter()
   const form = useForm<z.infer<typeof emailSchema>>({
@@ -28,13 +26,15 @@ const PasswordResetPage = () => {
   }
 
   const OnSubmit = async (data: userData) => {
+    const supabase = createClient();
     const {user_email} = data;
 
     const {error: autherror} = await supabase.auth.resetPasswordForEmail(user_email, {
-      redirectTo: 'http://localhost:3000/passwordreset/reset'
+      redirectTo: `${window.location.origin}/passwordreset/reset`
     })
     if (autherror) {
       toast.error(autherror.message)
+      return;
     }
     toast.success("Email Sent, If account exist")
   }

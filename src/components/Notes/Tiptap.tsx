@@ -15,10 +15,7 @@ import { noteType } from "@/index";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import Image from "@tiptap/extension-image";
-import Document from "@tiptap/extension-document";
 import { useQueryClient } from "@tanstack/react-query";
-
-const supabase = createClient();
 
 const Tiptap = ({ data }: { data?: noteType }) => {
   const [notesData, setNotesData] = useState<string | object>(
@@ -38,7 +35,6 @@ const Tiptap = ({ data }: { data?: noteType }) => {
       TaskItem.extend({
         nested: true,
       }),
-      Document,
       Highlight,
     ],
     content: data ? data.text_data : notesData,
@@ -48,6 +44,7 @@ const Tiptap = ({ data }: { data?: noteType }) => {
   });
 
   const handleNotes = async () => {
+    const supabase = createClient();
     if (!data) {
       // Create new note
       const {
@@ -67,7 +64,11 @@ const Tiptap = ({ data }: { data?: noteType }) => {
         updated_at: new Date().toISOString(),
       });
 
-      if (error) console.log(error);
+      if (error) {
+        console.error(error);
+        toast.error(`Error saving note: ${error.message}`);
+        return;
+      }
     } else {
       // Update existing note
       const { error } = await supabase
@@ -79,13 +80,18 @@ const Tiptap = ({ data }: { data?: noteType }) => {
         })
         .eq("id", data.id);
 
-      if (error) console.log(error);
+      if (error) {
+        console.error(error);
+        toast.error(`Error saving note: ${error.message}`);
+        return;
+      }
     }
     toast.success("Note Saved");
     query.invalidateQueries({ queryKey: ["notes"] })
   };
 
   const handleDelete = async (id: string) => {
+    const supabase = createClient();
     if (!id) {
       console.log("No note found");
       return;
@@ -98,8 +104,12 @@ const Tiptap = ({ data }: { data?: noteType }) => {
        })
       .eq("id", id);
 
-    if (error) console.log(error);
-    else toast.success(data?.is_deleted ? "Note Restored" : "Note Deleted");
+    if (error) {
+      console.error(error);
+      toast.error(`Error updating note: ${error.message}`);
+      return;
+    }
+    toast.success(data?.is_deleted ? "Note Restored" : "Note Deleted");
     query.invalidateQueries({ queryKey: ["notes"] })
   };
 

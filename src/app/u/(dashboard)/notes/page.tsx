@@ -12,10 +12,10 @@ const NotesPage = () => {
   const { data: notes = [] } = useData({ table: "notes", date: "updated_at" });
   console.log(notes);
   return (
-    <div className="mx-5 px-4 rounded-[10px] w-[1300px]">
-      <div className="flex items-center justify-between pb-4 pt-2">
+    <div className="w-full min-w-0 px-3 sm:px-5 pb-6">
+      <div className="flex items-center justify-between pb-4 pt-2 gap-3">
         <h2 className="font-semibold">Notes</h2>
-        <div className="flex space-x-10 items-center">
+        <div className="flex items-center shrink-0">
           <ButtonComponent
             name="New"
             type="add"
@@ -26,7 +26,7 @@ const NotesPage = () => {
           />
         </div>
       </div>
-      <div className="ml-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto h-[800px] py-2 px-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 py-2">
         {notes
           .filter((note) => !note.is_deleted)
           .map((note) => (

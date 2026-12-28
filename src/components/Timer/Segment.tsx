@@ -14,8 +14,8 @@ export const formatSeconds = (seconds: number = 0) => {
 };
 
 export const timeToSeconds = (t: string) => {
-  const [h, m, s] = t.split(":").map(Number);
-  return h * 3600 + m * 60 + s;
+  const [h = 0, m = 0, s = 0] = (t || "0:0:0").split(":").map(Number);
+  return (h || 0) * 3600 + (m || 0) * 60 + (s || 0);
 };
 
 const Segment = ({
@@ -25,9 +25,9 @@ const Segment = ({
 }) => {
 
   return (
-    <div className="flex gap-20">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-12 items-start min-w-0">
       <Clock />
-      <div className="mt-5">
+      <div className="w-full min-w-0 max-w-lg space-y-2">
         {TimerData?.map(({ name, total, used, id }) => (
           <ClockDayRow key={id} name={name} total={total} used={used} id={id} />
         ))}

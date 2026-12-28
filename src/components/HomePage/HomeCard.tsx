@@ -32,16 +32,23 @@ const config = {
     dateColumn: "date_time",
     Component: MeetingRowOver,
     propName: "data",
-    filterFn: (item: meetingType) => 
-      !item.is_deleted && isToday(parseISO(item.date_time)),
+    filterFn: (item: meetingType) =>
+      !item.is_deleted &&
+      Boolean(item.date_time) &&
+      isToday(parseISO(item.date_time)),
     progressFn: (items: meetingType[]) => {
-      const filtered = items.filter((m) => !m.is_deleted)
+      const filtered = items.filter((m) => !m.is_deleted);
       const todayMeetings = items.filter(
-        (m) => !m.is_deleted && isToday(parseISO(m.date_time))
+        (m) =>
+          !m.is_deleted &&
+          Boolean(m.date_time) &&
+          isToday(parseISO(m.date_time))
       );
       const completed = filtered.filter((m) => m.is_completed);
       const progress =
-          (completed.length / filtered.length) * 100;
+        filtered.length === 0
+          ? 0
+          : (completed.length / filtered.length) * 100;
       return {
         count: todayMeetings.length,
         progress: Math.round(progress),
@@ -88,17 +95,22 @@ export const CardContent = ({
   data: taskType[] | meetingType[];
   type: "task" | "meeting";
 }) => {
-  const { Component, filterFn } = config[type];
+  const filteredItems =
+    type === "task"
+      ? (data as taskType[]).filter(config.task.filterFn)
+      : (data as meetingType[]).filter(config.meeting.filterFn);
 
   return (
     <div className="max-h-84 bg-[hsl(120,2%,15%)] rounded-b-[10px] border-[1.5px] border-[hsl(0,0%,20%)]">
       <div className="mx-5 mt-3 space-y-2 overflow-y-auto max-h-76 min-h-10 mb-3">
-        {data
-          .filter(filterFn as (item: taskType | meetingType) => boolean)
-          .map((item, key) => {
-            return <Component data={item} key={key} />;
-          })}
-        {data.length == 0 && (
+        {type === "task"
+          ? (filteredItems as taskType[]).map((item) => (
+              <TaskRowOverview data={item} key={item.id} />
+            ))
+          : (filteredItems as meetingType[]).map((item) => (
+              <MeetingRowOver data={item} key={item.id} />
+            ))}
+        {filteredItems.length === 0 && (
           <h4 className="mx-auto w-fit font-semibold">
             ! Feel Free to create new
           </h4>
@@ -113,7 +125,7 @@ const HomeCard = ({ type }: { type: "task" | "meeting" }) => {
   const { data: data = [] } = useData({ table: table, date: dateColumn });
 
   return (
-    <div className="ml-10 mr-5">
+    <div className="w-full min-w-0">
       <CardHeader data={data} type={type} />
       <CardContent data={data} type={type} />
     </div>

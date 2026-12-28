@@ -13,6 +13,7 @@ const CalenderPopOver = ({ date }: { date: Date }) => {
 
   const filteredTasks = tasks.filter(
     (task) =>
+      Boolean(task.end_date) &&
       isSameDay(new Date(task.end_date), date) &&
       !task.is_completed &&
       !task.is_deleted
@@ -20,6 +21,7 @@ const CalenderPopOver = ({ date }: { date: Date }) => {
 
   const filteredMeetings = meets.filter(
     (meet) =>
+      Boolean(meet.date_time) &&
       isSameDay(new Date(meet.date_time), date) &&
       !meet.is_completed &&
       !meet.is_deleted

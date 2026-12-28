@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import React, { JSX } from "react";
+import type { LucideIcon } from "lucide-react";
+import React from "react";
 import ButtonDialog from "./ButtonDialog";
 import { getUserDetails } from "@/lib/(fetchings)/fetch";
 
@@ -11,7 +12,7 @@ const SettingDialog = async ({
 }: {
   type: string;
   title: string;
-  icon: JSX.Element;
+  icon: LucideIcon;
 }) => {
 
     const user = await getUserDetails()

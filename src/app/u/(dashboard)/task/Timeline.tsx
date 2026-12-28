@@ -1,16 +1,26 @@
 
-import React from 'react'
+"use client";
 
-const Timeline = ({tasks}) => {
+import type { taskType } from "@/index";
+import { GanttTimeline } from "@/components/task/GanttTimeline";
+import React from "react";
+
+type TimelineProps = {
+  tasks: taskType[];
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
+};
+
+const Timeline = ({ tasks, isLoading, isError, onRetry }: TimelineProps) => {
   return (
-    <div className="pt-3">
-      <h3>Timeline</h3>
-      <div className="space-y-2 overflow-auto min-h-[700px] pt-2">
-          How to do?
-      </div>
-      </div>
-      
-    )
-}
+    <GanttTimeline
+      tasks={tasks}
+      isLoading={isLoading}
+      isError={isError}
+      onRetry={onRetry}
+    />
+  );
+};
 
-export default Timeline
+export default Timeline;

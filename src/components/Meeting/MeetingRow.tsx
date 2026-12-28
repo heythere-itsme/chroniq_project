@@ -25,37 +25,37 @@ export const MeetingRowOver = ({ data } : {data: meetingType}) => {
   });
 
   return (
-    <div className="rounded-[8px] px-4 w-[1000px] bg-Secondary cursor-context-menu pt-2 pb-3">
+    <div className="rounded-[8px] px-4 w-full min-w-0 bg-Secondary border border-white/5 hover:border-white/15 transition-colors cursor-context-menu pt-2.5 pb-3 space-y-2">
       {/* Upper Section */}
-      <div className="flex gap-1 items-center justify-between pr-10">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
 
-        <div className="flex gap-2">
+        <div className="flex gap-2.5 items-center min-w-0">
           <Checkbox
-            className="hover:bg-Selected hover:opacity-70 bg-white h-5 w-5 !rounded-[4px]"
+            className="hover:bg-Selected hover:opacity-70 bg-white h-5 w-5 !rounded-[4px] shrink-0"
             checked={data.is_completed}
             onClick={() => handleCheck({ task: data, table: "meetings", query })}
           />
-          <h4 className="w-[300px] overflow-ellipsis hover:overflow-auto px-2">
+          <h4 className="truncate font-medium px-1 min-w-0 max-w-[260px]">
             {data.title}
           </h4>
         </div>
 
-        <div className="flex gap-1 items-center w-50">
+        <div className="flex gap-1.5 items-center text-sm shrink-0">
           <h4>{meetingDate}</h4>
-          <AtSign size={15} />
+          <AtSign size={14} />
           <h4>{meetingTime}</h4>
         </div>
 
-        <h4 className='w-50 overflow-ellipsis'>{data.venue}</h4>
+        <h4 className='truncate text-sm text-text-secondary max-w-[180px]'>{data.venue}</h4>
 
       </div>
 
       {/* Lower Section */}
-      <div className="flex items-center justify-between">
-        <h4 className="w-[330px] overflow-ellipsis hover:overflow-auto !text-text-secondary mr-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="truncate text-sm !text-text-secondary min-w-0 flex-1">
           {data.description}
         </h4>
-        <div className="flex gap-1 w-60">
+        <div className="flex flex-wrap gap-2 items-center shrink-0">
           {data.priority == "High" && (
             <Tags
               name="High"
@@ -77,9 +77,7 @@ export const MeetingRowOver = ({ data } : {data: meetingType}) => {
               dotcolor="hsl(60, 60%, 50%)"
             />
           )}
-        </div>
 
-        <div className="w-24">
           {Array.isArray(data.invite) && data.invite.length > 0 && (
             <div className="flex gap-1">
               {data.invite.map((user) => (
@@ -87,17 +85,19 @@ export const MeetingRowOver = ({ data } : {data: meetingType}) => {
                   key={user.id}
                   src={user.avatar_url}
                   alt={user.user_name}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 rounded-full border object-cover"
                 />
               ))}
             </div>
           )}
-        </div>
 
-        <SquareArrowOutUpRight
-          onClick={() => openSheet("meeting", data)}
-          className="cursor-pointer"
-        />
+          <SquareArrowOutUpRight
+            onClick={() => openSheet("meeting", data)}
+            className="cursor-pointer size-4 text-text-secondary hover:text-text-primary transition-colors"
+          />
+        </div>
       </div>
     </div>
   );
@@ -168,6 +168,8 @@ export const MeetingRowList = ({ data }: { data: meetingType }) => {
                   key={user.id}
                   src={user.avatar_url}
                   alt={user.user_name}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 rounded-full border object-cover"
                 />
               ))}
@@ -239,6 +241,8 @@ export const MeetingRowComp = ({ data }: { data: meetingType }) => {
                   key={user.id}
                   src={user.avatar_url}
                   alt={user.user_name}
+                  width={32}
+                  height={32}
                   className="w-8 h-8 rounded-full border object-cover"
                 />
               ))}

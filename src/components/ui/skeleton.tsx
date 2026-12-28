@@ -4,7 +4,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"
-      className={cn(" rounded-[4px]", className)}
+      className={cn("animate-pulse rounded-[6px] bg-white/10", className)}
       {...props}
     />
   )

@@ -31,9 +31,9 @@ const DayPlan = () => {
   }, [timerData]);
 
   return (
-    <div className="ml-3">
+    <div className="min-w-0 space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-5 pb-4 pt-2 justify-between mr-80">
+      <div className="flex flex-wrap items-center gap-3 pb-2 justify-between">
         <div className="flex items-center gap-2">
           <h3 className="font-semibold">Time Blocking</h3>
           <h4>{`${totalHours}`}Hrs</h4>

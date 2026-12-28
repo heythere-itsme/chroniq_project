@@ -39,29 +39,35 @@ const DashButton = ({ path, name, icon, className }: SidebarItemProps) => {
   });
 
   return (
-    <div
+    <button
+      type="button"
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex w-[200px] rounded-[8px] py-2 cursor-pointer transition-colors duration-200 items-center justify-between pr-10",
-        isActive ? "bg-[#7DDE92]" : "hover:bg-primary-light",
+        "flex w-full rounded-[8px] py-2 px-3 cursor-pointer transition-colors duration-150 items-center justify-between gap-2 text-left",
+        isActive ? "bg-Selected" : "hover:bg-primary-light",
         className
       )}
       onClick={handleRedirect}
       onMouseEnter={() => ElasticAnimation(Textref)}
     >
-      <div className="h-fit flex items-center pl-2 gap-2" >
-        { coloredIcon }
+      <div className="flex items-center gap-2.5 min-w-0">
+        {coloredIcon}
         <h4
           className={cn(
-            "pl-1",
-            isActive && "!text-primary-dark font-semibold"
+            "truncate text-[15px]",
+            isActive && "!text-black font-semibold"
           )}
           ref={Textref}
         >
           {name}
         </h4>
       </div>
-        {isLoading && <Loader className="animate-spin h-5 w-5 text-white" />}
-    </div>
+      {isLoading && (
+        <Loader
+          className={cn("animate-spin h-4 w-4 shrink-0", isActive ? "text-black" : "text-white")}
+        />
+      )}
+    </button>
   );
 };
 

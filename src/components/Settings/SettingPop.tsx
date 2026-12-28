@@ -1,9 +1,9 @@
 import { getUserDetails } from "@/lib/(fetchings)/fetch"
 import ButtonCompo from "./ButtonCompo"
 import { cn } from "@/lib/utils"
-import { JSX } from "react";
+import type { LucideIcon } from "lucide-react";
 
-const SettingPop = async ({type, title, icon: Icon} : {type: string; title: string; icon: JSX.Element}) => {
+const SettingPop = async ({type, title, icon: Icon} : {type: string; title: string; icon: LucideIcon}) => {
     const user = await getUserDetails()
 
   return (

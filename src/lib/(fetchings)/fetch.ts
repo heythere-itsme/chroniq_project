@@ -1,7 +1,21 @@
+import { cookies } from "next/headers";
+import {
+  DEV_SESSION_COOKIE,
+  DEV_USER_PROFILE,
+  isLocalDevMode,
+} from "@/lib/supabase/config";
 import { createServer } from "@/lib/supabase/server";
 
 
 export const getUserDetails = async () => {
+  if (isLocalDevMode()) {
+    const cookieStore = await cookies();
+    if (cookieStore.get(DEV_SESSION_COOKIE)?.value === "1") {
+      return DEV_USER_PROFILE;
+    }
+    return null;
+  }
+
   const supabase = await createServer();
   const {
     data: { user },
