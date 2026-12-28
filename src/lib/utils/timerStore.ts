@@ -15,6 +15,7 @@ type TimerStore = {
   incrementTimer: () => void;
   setCurrentTimer: (name: string, total: number, used: number, id: string) => void;
   setTimer: () => void;
+  resetCurrentTimer: () => void;
 };
 
 let intervalId: NodeJS.Timeout | null = null;
@@ -143,5 +144,29 @@ export const useTimerStore = create<TimerStore>((set, get) => ({
         },
       }));
     }
+  },
+
+  resetCurrentTimer: () => {
+    const state = get();
+    const name = state.currentTimer;
+    const timer = state.timers[name];
+    if (!timer || name === "default") return;
+
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+
+    set((prev) => ({
+      timers: {
+        ...prev.timers,
+        [name]: {
+          ...timer,
+          used: 0,
+          isRunning: false,
+          startTime: undefined,
+        },
+      },
+    }));
   },
 }));

@@ -38,7 +38,7 @@ const DashBoardLayout = ({
           }
         />
         <DashboardSidebar />
-        <section className='flex-1 min-w-0 min-h-0 overflow-y-auto'>
+        <section className='flex-1 min-w-0 min-h-0 overflow-y-auto xl:pb-6'>
           {children}
         </section>
         <RightSection />

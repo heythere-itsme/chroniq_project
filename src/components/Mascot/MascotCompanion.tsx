@@ -82,7 +82,7 @@ export const MascotCompanion = () => {
 
   if (minimized) {
     return (
-      <div className="pointer-events-none fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30">
+      <div className="pointer-events-none fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-30">
         <button
           type="button"
           onClick={toggleMinimized}
@@ -98,7 +98,7 @@ export const MascotCompanion = () => {
 
   return (
     <div
-      className="pointer-events-none fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]"
+      className="pointer-events-none fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]"
       aria-live="polite"
     >
       {/* Contextual micro-comment pill */}
@@ -154,7 +154,7 @@ export const MascotCompanion = () => {
           onClick={() => (comment ? clearComment() : emit("login:welcome", { force: true }))}
           aria-label={`ChroniQ companion (${mood})`}
           title="ChroniQ companion"
-          className="flex h-12 w-12 items-center justify-center rounded-[12px] border border-white/10 bg-[#161918]/85 shadow-[0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-[11px] border border-white/10 bg-[#161918]/88 shadow-[0_8px_24px_rgba(0,0,0,0.32)] backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
         >
           <Mascot3D
             mood={mood}
