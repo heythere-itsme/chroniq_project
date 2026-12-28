@@ -82,7 +82,7 @@ export default function Calendar() {
           <ChevronLeft />
         </button>
 
-        <h4 className="w-20 text-center"> {format(currentDate, "MMM, yy")}</h4>
+        <h4 className="min-w-[84px] text-center whitespace-nowrap text-sm font-semibold">{format(currentDate, "MMM, yy")}</h4>
 
         <button onClick={handleNextMonth}>
           <ChevronRight />

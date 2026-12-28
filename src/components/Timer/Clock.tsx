@@ -25,11 +25,11 @@ const Clock = () => {
   };
 
   return (
-     <div className="bg-Secondary w-60 rounded-[10px] px-3 py-3 flex flex-col gap-5 relative">
-      <h4 className="font-semibold mx-auto">{timerName}</h4>
+    <div className="bg-Secondary border border-white/10 w-full max-w-[260px] rounded-[12px] p-4 flex flex-col items-center gap-4">
+      <h4 className="font-semibold text-center truncate w-full">{timerName || "Select"}</h4>
 
-      <div className="w-fit mx-auto">
-        <svg width="200" height="200">
+      <div className="relative size-[200px] shrink-0">
+        <svg width="200" height="200" viewBox="0 0 200 200" className="block">
           <circle
             cx="100" cy="100" r={radius - stroke / 2}
             stroke="hsl(0, 0%, 20%)" strokeWidth={stroke} fill="none"
@@ -42,19 +42,26 @@ const Clock = () => {
             style={{ transition: "stroke-dashoffset 0.5s linear" }}
           />
         </svg>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 font-mono pointer-events-none">
+          <span className="text-base font-semibold tabular-nums leading-none">
+            {formatSeconds(totalUsed)}
+          </span>
+          <span className="h-px w-16 bg-white/40" aria-hidden="true" />
+          <span className="text-sm text-text-secondary tabular-nums leading-none">
+            {formatSeconds(total)}
+          </span>
+        </div>
       </div>
 
-      <div className="text-center text-muted-foreground font-mono absolute top-2/5 left-23">
-        <h4>{formatSeconds(totalUsed)}</h4>
-        <div className="h-0.5 w-full bg-white" />
-        <h4>{formatSeconds(total)}</h4>
-      </div>
-
-      <div className="flex items-center gap-5 mt-3 mx-auto">
-        <button onClick={handleStart} className="cursor-pointer">
-          {isRunning ? <Pause /> : <Play />}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleStart}
+        aria-label={isRunning ? "Pause timer" : "Start timer"}
+        className="inline-flex items-center justify-center size-10 rounded-full bg-primary-light hover:bg-Selected hover:text-black transition-colors cursor-pointer"
+      >
+        {isRunning ? <Pause className="size-5" /> : <Play className="size-5" />}
+      </button>
     </div>
   );
 };

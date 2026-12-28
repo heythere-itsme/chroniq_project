@@ -31,23 +31,27 @@ const DisplayNote = ({ note } : {note: noteType}) => {
   if (!editor) return null;
 
   return (
-    <div className="bg-Secondary hover:bg-primary-light border border-white/5 hover:border-white/15 transition-colors w-full h-[320px] overflow-hidden space-y-2 relative rounded-[10px] shadow">
-      <div className="mx-4 mt-2 flex items-center justify-between">
-        {note.title && (
-          <h4>{note.title}</h4>
-        )}
+    <div className="bg-Secondary hover:bg-primary-light border border-white/5 hover:border-white/15 transition-colors w-full h-[300px] flex flex-col overflow-hidden rounded-[10px] shadow p-4 gap-2">
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <h4 className="font-semibold truncate min-w-0 flex-1">
+          {note.title || "Untitled"}
+        </h4>
+        <button
+          type="button"
+          onClick={() => openSheet('note', note)}
+          aria-label={`Edit note ${note.title || "Untitled"}`}
+          className="shrink-0 inline-flex items-center justify-center size-8 rounded-full bg-primary-dark hover:bg-Selected hover:text-black transition-colors cursor-pointer"
+        >
+          <Pen className="size-4" />
+        </button>
       </div>
 
       {editor && (
         <EditorContent
           editor={editor}
-          className="prose dark:prose-invert max-w-none px-4 h-[280px] overflow-hidden"
+          className="prose dark:prose-invert max-w-none flex-1 min-h-0 overflow-hidden text-sm break-words"
         />
       )}
-
-      <div className="absolute right-2 bottom-3 cursor-pointer">
-        <Pen className='bg-primary-dark px-2 !w-10 !h-10 rounded-full hover:bg-[hsl(120,20%,20%)]' onClick={() => openSheet('note', note)}/>
-      </div>
     </div>
   );
 };

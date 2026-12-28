@@ -7,13 +7,13 @@ import SettingDialog from './SettingDialog'
 
 const SettingBlock = ({title, icon: Icon, type} : {onClick?: () => void; title: string; type: string; icon: LucideIcon}) => {
     return (
-        <div className={cn('rounded-xl py-2 px-5 w-fit space-y-10', type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5")}>
-            <div className='flex items-center gap-20'>
-            <h3 className='font-medium'>{title}</h3>
-            <Icon size={30} />
+        <div className={cn('rounded-[12px] border border-white/10 p-4 flex flex-col justify-between gap-6 w-full sm:w-[270px] min-h-[132px]', type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5")}>
+            <div className='flex items-center justify-between gap-4'>
+              <h3 className='font-medium text-lg leading-snug'>{title}</h3>
+              <Icon className='size-7 shrink-0' />
             </div>
-            <Link href={"/passwordreset"} className={cn('px-3 py-2 rounded-xl w-20 flex justify-end cursor-pointer', type == "ok" ? "bg-Selected" : "bg-alert-accent")}>
-                <CircleArrowRight size={25} />
+            <Link href={"/passwordreset"} className={cn('inline-flex items-center justify-center w-fit px-3.5 py-2 rounded-[10px] cursor-pointer transition hover:brightness-110', type == "ok" ? "bg-Selected" : "bg-alert-accent")}>
+              <CircleArrowRight className='size-5 shrink-0' color='#000000' />
             </Link>
         </div>
     )

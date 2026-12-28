@@ -123,45 +123,51 @@ const Tiptap = ({ data }: { data?: noteType }) => {
   });
 
   return (
-    <div className="pl-5 relative">
-      <div>
+    <div className="px-4 sm:px-5 pb-6 pt-2 flex flex-col gap-3 h-full min-h-0">
+      <div className="flex items-center justify-end gap-2 pr-8 shrink-0">
+        {data?.id && (
+          <Button
+            type="button"
+            onClick={() => handleDelete(data.id)}
+            className="h-8 px-3 cursor-pointer bg-alert-accent/25 hover:bg-alert-accent/45 border border-alert-accent/40 text-sm"
+          >
+            {data?.is_deleted ? "Restore" : "Delete"}
+          </Button>
+        )}
+        <Button
+          type="button"
+          onClick={handleNotes}
+          className="h-8 px-4 cursor-pointer bg-Selected hover:bg-Selected/90 !text-black text-sm font-semibold"
+        >
+          Save
+        </Button>
+      </div>
+
+      <div className="space-y-1 shrink-0">
         <Input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Add Title"
-          className="font-bold !text-1 border-none shadow-none p-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+          className="font-bold !text-xl sm:!text-2xl border-none shadow-none px-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent w-full"
         />
-        <h4 className="flex items-center gap-1">
-          Updated <AtSign size={10} />
-          {date_updated}
-        </h4>
+        <h5 className="flex items-center gap-1.5 text-xs text-text-secondary">
+          <span>Updated</span>
+          <AtSign className="size-3 shrink-0" />
+          <span className="tabular-nums">{date_updated}</span>
+        </h5>
       </div>
 
-      <div className="w-fill h-[1px] bg-text-secondary my-4 mr-5" />
+      <div className="w-full h-px bg-white/15 shrink-0" />
 
-      <MenuBar editor={editor} />
+      <div className="shrink-0">
+        <MenuBar editor={editor} />
+      </div>
+
       <EditorContent
         editor={editor}
-        className="mr-5 h-[650px] overflow-y-auto rounded-[10px] px-3 bg-primary-light mt-5"
+        className="flex-1 min-h-[260px] overflow-y-auto rounded-[10px] p-3 bg-primary-light border border-white/10"
       />
-      <div className="mx-10 space-x-5 mb-5">
-        <Button
-          onClick={handleNotes}
-          className="cursor-pointer bg-[hsl(120,20%,25%)] hover:!bg-[hsl(120,50%,25%)] absolute top-10 right-5 !h-5"
-        >
-          Save
-        </Button>
-
-        {data?.id && (
-          <Button
-            onClick={() => handleDelete(data.id)}
-            className="cursor-pointer bg-[hsl(0,20%,25%)] hover:!bg-[hsl(0,50%,25%)] absolute top-10 right-30 !h-5"
-          >
-            {data?.is_deleted ? "Restore" : "Delete"}
-          </Button>
-        )}
-      </div>
     </div>
   );
 };

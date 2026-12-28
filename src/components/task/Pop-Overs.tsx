@@ -127,20 +127,42 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
   };
 
   return (
-    <div className="popOverStyle relative">
+    <div className="popOverStyle">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          {/* Action Bar (clears Sheet close chevron) */}
+          <div className="flex items-center justify-end gap-2 pr-8">
+            <Button
+              type="button"
+              onClick={() => {
+                if (task) {
+                  handleDelete({ data: task, table: "tasks", query });
+                }
+              }}
+              className="h-8 px-3 cursor-pointer bg-alert-accent/25 hover:bg-alert-accent/45 border border-alert-accent/40 text-sm"
+              disabled={!task}
+            >
+              {task ? (task.is_deleted ? "Restore" : "Delete") : "Delete"}
+            </Button>
+            <Button
+              type="submit"
+              className="h-8 px-4 cursor-pointer bg-Selected hover:bg-Selected/90 !text-black text-sm font-semibold"
+            >
+              Save
+            </Button>
+          </div>
+
           {/* Header */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <FormField
                 control={form.control}
                 name="is_completed"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="shrink-0">
                     <FormControl>
                       <Checkbox
-                        className="border rounded-[4px] h-5 w-5"
+                        className="border rounded-[4px] size-5 shrink-0"
                         checked={field.value ?? false}
                         onCheckedChange={field.onChange}
                       />
@@ -152,14 +174,14 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                 control={form.control}
                 name="task_title"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="flex-1 min-w-0">
                     <FormControl>
                       <Input
                         placeholder="Add Title"
                         type="text"
                         {...field}
                         value={field.value ?? ""}
-                        className="!text-1 font-semibold !h-8"
+                        className="!text-xl sm:!text-2xl font-semibold min-h-10 w-full"
                       />
                     </FormControl>
                     <FormMessage />
@@ -167,14 +189,14 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                 )}
               />
             </div>
-            <div className="flex items-center gap-2">
-              <AlarmClockCheck size={15} />
-              <h5 className="font-semibold">
-                {task ? getTaskStatus(task) : "Hi"}
+            <div className="flex items-center gap-2 text-text-secondary">
+              <AlarmClockCheck className="size-4 shrink-0" />
+              <h5 className="font-semibold text-xs leading-normal">
+                {task ? getTaskStatus(task) : "New task"}
               </h5>
             </div>
           </div>
-          <div className="w-fill h-[1px] bg-text-secondary my-4 mr-5" />{" "}
+          <div className="w-full h-px bg-white/15" />{" "}
           {/* Separator */}
           {/* Middle */}
           <div className="space-y-2">
@@ -196,8 +218,8 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                         onValueChange={field.onChange}
                         value={field.value}
                       >
-                        <SelectTrigger className="bg-[hsl(0,0%,20%)] cursor-pointer !h-5 mt-1">
-                          <ChevronDown strokeWidth={3} />
+                        <SelectTrigger className="bg-button-prim border border-white/10 cursor-pointer h-8 min-w-[44px]">
+                          <ChevronDown className="size-4 shrink-0" />
                         </SelectTrigger>
                         <SelectContent className="bg-primary-dark border-primary-light">
                           <SelectGroup>
@@ -249,8 +271,8 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                         onValueChange={field.onChange}
                         value={field.value}
                       >
-                        <SelectTrigger className="bg-[hsl(0,0%,20%)] cursor-pointer !h-5 mt-1">
-                          <ChevronDown strokeWidth={3} />
+                        <SelectTrigger className="bg-button-prim border border-white/10 cursor-pointer h-8 min-w-[44px]">
+                          <ChevronDown className="size-4 shrink-0" />
                         </SelectTrigger>
                         <SelectContent className="bg-primary-dark w-fit">
                           <SelectGroup>
@@ -344,7 +366,7 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                   <FormItem>
                     <FormControl>
                       <Input
-                        className="!w-fill overflow-y-auto font-semibold"
+                        className="w-full overflow-y-auto font-semibold"
                         placeholder="Add Description"
                         type="text"
                         {...field}
@@ -356,34 +378,14 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
               />
             </div>
           </div>
-          <div className="w-fill h-[1px] bg-text-secondary my-4 mr-5" />{" "}
+          <div className="w-full h-px bg-white/15" />{" "}
           {/* Separator */}
           {/* Subtask Section */}
           <div className="mt-3">
             <SubTaskForm id={task?.id} />
           </div>
-          {/* Save Button */}
-          <Button
-            type="submit"
-            className="cursor-pointer bg-[hsl(120,20%,25%)] hover:!bg-[hsl(120,50%,25%)] absolute top-10 right-5 !h-5"
-          >
-            <h4>Save</h4>
-          </Button>
         </form>
       </Form>
-
-      {/* Delete Buttons */}
-      <Button
-        onClick={() => {
-          if (task) {
-            handleDelete({ data: task, table: "tasks", query });
-          }
-        }}
-        className="cursor-pointer bg-[hsl(0,20%,25%)] hover:!bg-[hsl(0,50%,25%)] absolute top-10 right-25 !h-5"
-        disabled={!task}
-      >
-        {task ? (task.is_deleted ? "Restore" : "Delete") : "Delete"}
-      </Button>
     </div>
   );
 };

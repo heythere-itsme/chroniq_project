@@ -171,6 +171,71 @@ create policy "messages_update_sender" on public.messages for update to authenti
 create policy "messages_delete_sender" on public.messages for delete to authenticated
   using (auth.uid() = sender_id);
 
+-- 4. Auto-create user_info profile whenever a user signs up (Email, GitHub, Google, or Dashboard)
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  base_username text;
+  display_name text;
+  avatar text;
+begin
+  base_username := 'u_' || substring(replace(new.id::text, '-', '') from 1 for 8);
+  display_name := coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    'User'
+  );
+  avatar := coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'avatar_url'), ''),
+    '/chroniq.svg'
+  );
+
+  insert into public.user_info (id, name, user_name, user_email, "user_DOB", "createdAt", avatar_url)
+  values (
+    new.id,
+    display_name,
+    base_username,
+    coalesce(new.email, base_username || '@chroniq.local'),
+    '',
+    now(),
+    avatar
+  )
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Backfill any existing auth.users rows missing a user_info profile
+insert into public.user_info (id, name, user_name, user_email, "user_DOB", "createdAt", avatar_url)
+select
+  u.id,
+  coalesce(
+    nullif(trim(u.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(u.raw_user_meta_data ->> 'name'), ''),
+    nullif(split_part(coalesce(u.email, ''), '@', 1), ''),
+    'User'
+  ),
+  'u_' || substring(replace(u.id::text, '-', '') from 1 for 8),
+  coalesce(u.email, 'u_' || substring(replace(u.id::text, '-', '') from 1 for 8) || '@chroniq.local'),
+  '',
+  coalesce(u.created_at, now()),
+  coalesce(nullif(trim(u.raw_user_meta_data ->> 'avatar_url'), ''), '/chroniq.svg')
+from auth.users u
+left join public.user_info i on i.id = u.id
+where i.id is null
+on conflict (id) do nothing;
+
 -- 3. Realtime (idempotent)
 do $$
 declare

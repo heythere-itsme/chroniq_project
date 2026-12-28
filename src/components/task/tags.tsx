@@ -1,11 +1,16 @@
 const Tags = ({ name, color, tcolor='#FFFFFF', dotcolor="#FFFFFF" }: { name: string; color: string; tcolor?: string; dotcolor?: string }) => {
   return (
-    <div style={{ backgroundColor: color, color: tcolor }}
-      className="px-2 h-fit rounded-full w-fit flex items-center gap-2">
-        <div className="rounded-full w-2 h-2"
-        style={{backgroundColor: dotcolor}}></div>
-      <h5>{name}</h5>
-    </div>
+    <span
+      style={{ backgroundColor: color, color: tcolor }}
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 whitespace-nowrap shrink-0 leading-normal"
+    >
+      <span
+        className="rounded-full size-2 shrink-0"
+        style={{ backgroundColor: dotcolor }}
+        aria-hidden="true"
+      />
+      <span className="text-xs font-medium leading-normal">{name}</span>
+    </span>
   )
 }
- export default Tags
+export default Tags

@@ -37,13 +37,13 @@ export default function CalendarDay({
   const renderTaskIndicator = (task: CalendarItem) => {
     const isTask = "task_title" in task;
     return (
-      <div key={task.id} className="flex items-center gap-2 truncate">
+      <div key={task.id} className="flex items-center gap-1.5 min-w-0">
         <div
-          className={`w-2 h-2 rounded-full ${
+          className={`size-2 rounded-full shrink-0 ${
             isTask ? "bg-green-500" : "bg-red-500"
           }`}
         />
-        <h5 className="truncate">{isTask ? task.task_title : task.title}</h5>
+        <span className="truncate text-xs leading-normal">{isTask ? task.task_title : task.title}</span>
       </div>
     );
   };
@@ -52,18 +52,23 @@ export default function CalendarDay({
     <div
       onClick={onClick}
       className={cn(
-        `p-4 rounded min-h-[110px] mx-1 my-1 flex justify-between hover:bg-primary-dark cursor-pointer`,
-        isCurrentMonth ? "bg-Secondary" : "bg-primary-light"
+        "p-2.5 rounded-[8px] min-h-[104px] m-0.5 flex flex-col gap-1.5 min-w-0 overflow-hidden hover:bg-primary-dark cursor-pointer border border-white/5 transition-colors",
+        isCurrentMonth ? "bg-Secondary" : "bg-primary-light/70"
       )}
     >
-      <h4 className={cn("", isTodayDate && "!text-Selected font-bold")}>
+      <span
+        className={cn(
+          "text-xs font-semibold leading-none self-start px-1.5 py-0.5 rounded-[4px]",
+          isTodayDate && "bg-Selected !text-black font-bold"
+        )}
+      >
         {date.getDate()}
-      </h4>
+      </span>
 
-      <div className="space-y-[1px] w-[100px]">
+      <div className="space-y-1 min-w-0 w-full">
         {visibleTasks.map(renderTaskIndicator)}
         {extraCount > 0 && (
-          <h5 className="!text-text-secondary">+{extraCount} more</h5>
+          <span className="block text-[11px] text-text-secondary leading-normal">+{extraCount} more</span>
         )}
       </div>
     </div>

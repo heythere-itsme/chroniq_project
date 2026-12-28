@@ -58,8 +58,8 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
 
   return (
     <div className="control-group">
-      <div className="flex gap-5 pl-5">
-        <div className="flex gap-2 items-center">
+      <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex gap-1 items-center">
           {headings.map(({ level, icon }) => (
             <TiptapButton
               key={`heading-${level}`}

@@ -20,16 +20,17 @@ import { deleteAcc } from '@/lib/utils/DeleteAcc';
 const ButtonDialog = ({data, type}: {data: UserProfile | null; type: string}) => {
   return (
       <AlertDialog>
-        <AlertDialogTrigger>
-          <div
+        <AlertDialogTrigger asChild>
+          <button
+            type="button"
             className={cn(
-              "px-3 py-2 rounded-xl w-20 flex justify-end cursor-pointer",
+              "inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] cursor-pointer transition hover:brightness-110 whitespace-nowrap",
               type == "ok" ? "bg-Selected" : "bg-alert-accent"
             )}
           >
-            <CircleArrowRight size={25} />
-            <h5 className='font-bold !text-black'>!Working</h5>
-          </div>
+            <span className="text-xs font-bold !text-black leading-normal">!Working</span>
+            <CircleArrowRight className="size-5 shrink-0" color="#000000" />
+          </button>
         </AlertDialogTrigger>
         <AlertDialogContent className="border-white/30">
           <AlertDialogHeader>

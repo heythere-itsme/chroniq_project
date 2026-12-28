@@ -32,11 +32,11 @@ const CalenderPopOver = ({ date }: { date: Date }) => {
   const showMeetings = filteredMeetings.length > 0;
 
   return (
-    <div className="ml-5">
-      <h2 className="font-bold">{formattedDate}</h2>
-      <div className="w-fill h-[1px] bg-text-secondary my-4 mr-5" />
+    <div className="px-4 sm:px-5 pb-6 pt-2">
+      <h2 className="font-bold pr-8">{formattedDate}</h2>
+      <div className="w-full h-px bg-white/15 my-4" />
 
-      <div className="ml-5 space-y-5 h-fit">
+      <div className="space-y-5 min-w-0">
         {showTasks && (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-3">

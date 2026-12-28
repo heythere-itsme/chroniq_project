@@ -134,15 +134,17 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
   const query = useQueryClient();
 
   return (
-    <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center justify-between w-full bg-Secondary px-3 rounded-[4px] py-1">
-        <Checkbox
-          className="bg-white border-black !rounded-[4px] hover:!bg-Selected border"
-          checked={data.is_completed}
-          onClick={() => handleCheck({ task: data, table: "tasks", query })}
-        />
-        <h4 className="w-50 overflow-ellipsis">{data.task_title}</h4>
-        <div className="flex gap-1 items-center w-50">
+    <div className="flex items-center justify-between w-full gap-2 min-w-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <Checkbox
+            className="bg-white border-black !rounded-[4px] hover:!bg-Selected border size-5 shrink-0"
+            checked={data.is_completed}
+            onClick={() => handleCheck({ task: data, table: "tasks", query })}
+          />
+          <h4 className="truncate min-w-0 text-sm font-medium">{data.task_title}</h4>
+        </div>
+        <div className="flex flex-wrap gap-1.5 items-center shrink-0">
           {data.task_priority == "High" ? (
             <Tags
               name="High"
@@ -158,50 +160,55 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
           )}
           {getStatusTag(data)}
         </div>
-        <div className="flex gap-1 items-center w-50">
-          <h4>{date_start}</h4>
-          <ArrowRightIcon size={15} />
-          <h4>{date_end}</h4>
+        <div className="flex gap-1.5 items-center text-xs text-text-secondary shrink-0 whitespace-nowrap">
+          <span>{date_start}</span>
+          <ArrowRightIcon className="size-3.5 shrink-0" />
+          <span>{date_end}</span>
         </div>
 
-        <h4 className="w-20">{data.completion_per}%</h4>
-        <div className="w-24">
-          {Array.isArray(data.assign_to) && data.assign_to.length > 0 && (
-            <div className="flex gap-1">
-              {data.assign_to.map((user) => (
-                <Image
-                  key={user.id}
-                  src={user.avatar_url}
-                  alt={user.user_name}
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-full border object-cover"
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <span className="text-xs font-medium tabular-nums shrink-0 w-10 text-right">{data.completion_per}%</span>
+        {Array.isArray(data.assign_to) && data.assign_to.length > 0 && (
+          <div className="flex gap-1 shrink-0">
+            {data.assign_to.map((user) => (
+              <Image
+                key={user.id}
+                src={user.avatar_url}
+                alt={user.user_name}
+                width={28}
+                height={28}
+                className="size-7 rounded-full border object-cover shrink-0"
+              />
+            ))}
+          </div>
+        )}
       </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild className="bg-Secondary rounded-[4px] w-8 cursor-pointer hover:bg-primary-light items-center">
-            <Ellipsis className="cursor-pointer " />
-          </DropdownMenuTrigger>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Task actions"
+            className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
+          >
+            <Ellipsis className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="bg-Secondary space-y-2">
-            <DropdownMenuItem onClick={() => openSheet("task", data)}>
-              <SquarePen size={20} />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                handleDelete({ data: data, table: "tasks", query })
-              }
-            >
-              <Trash size={20} />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+          <DropdownMenuItem onClick={() => openSheet("task", data)} className="cursor-pointer gap-2">
+            <SquarePen className="size-4 shrink-0" />
+            Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() =>
+              handleDelete({ data: data, table: "tasks", query })
+            }
+            className="cursor-pointer gap-2"
+          >
+            <Trash className="size-4 shrink-0" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
@@ -219,15 +226,17 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
     : "—";
 
   return (
-    <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center justify-between w-full bg-Secondary px-3 rounded-[4px] py-1">
-        <Checkbox
-          className="border-black"
-          checked={data.is_completed}
-          onClick={() => handleCheck({ task: data, table: "tasks", query })}
-        />
-        <h4 className="w-50 overflow-ellipsis">{data.task_title}</h4>
-        <div className="flex gap-1 items-center w-20">
+    <div className="flex items-center justify-between w-full gap-2 min-w-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <Checkbox
+            className="border-black size-5 shrink-0"
+            checked={data.is_completed}
+            onClick={() => handleCheck({ task: data, table: "tasks", query })}
+          />
+          <h4 className="truncate min-w-0 text-sm font-medium">{data.task_title}</h4>
+        </div>
+        <div className="flex gap-1.5 items-center shrink-0">
           {data.task_priority == "High" ? (
             <Tags
               name="High"
@@ -242,49 +251,54 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
             />
           )}
         </div>
-        <div className="flex gap-1 items-center w-50">
-          <h4>{date_start}</h4>
-          <ArrowRightIcon size={15} />
-          <h4>{date_end}</h4>
+        <div className="flex gap-1.5 items-center text-xs text-text-secondary shrink-0 whitespace-nowrap">
+          <span>{date_start}</span>
+          <ArrowRightIcon className="size-3.5 shrink-0" />
+          <span>{date_end}</span>
         </div>
-        <h4 className="w-30">{completion}</h4>
-        <div className="w-24">
-          {Array.isArray(data.assign_to) && data.assign_to.length > 0 && (
-            <div className="flex gap-1">
-              {data.assign_to.map((user) => (
-                <Image
-                  key={user.id}
-                  src={user.avatar_url}
-                  alt={user.user_name}
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-full border object-cover"
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <span className="text-xs text-text-secondary whitespace-nowrap shrink-0 tabular-nums">{completion}</span>
+        {Array.isArray(data.assign_to) && data.assign_to.length > 0 && (
+          <div className="flex gap-1 shrink-0">
+            {data.assign_to.map((user) => (
+              <Image
+                key={user.id}
+                src={user.avatar_url}
+                alt={user.user_name}
+                width={28}
+                height={28}
+                className="size-7 rounded-full border object-cover shrink-0"
+              />
+            ))}
+          </div>
+        )}
       </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild className="bg-Secondary rounded-[4px] w-8 cursor-pointer hover:bg-primary-light items-center">
-            <Ellipsis className="cursor-pointer " />
-          </DropdownMenuTrigger>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Task actions"
+            className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
+          >
+            <Ellipsis className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="bg-Secondary space-y-2">
-            <DropdownMenuItem onClick={() => openSheet("task", data)}>
-              <SquarePen size={20} />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                handleDelete({ data: data, table: "tasks", query })
-              }
-            >
-              <Trash size={20} />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+          <DropdownMenuItem onClick={() => openSheet("task", data)} className="cursor-pointer gap-2">
+            <SquarePen className="size-4 shrink-0" />
+            Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() =>
+              handleDelete({ data: data, table: "tasks", query })
+            }
+            className="cursor-pointer gap-2"
+          >
+            <Trash className="size-4 shrink-0" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };

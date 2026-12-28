@@ -33,28 +33,35 @@ const formattedMeetTime = !isTask
   : null;
 
   return (
-    <div className="mr-5 px-3 flex gap-3 bg-primary-light rounded-[8px] w-auto items-center justify-between py-2">
-      <div className={cn("w-50")}>
-        <h4 className="truncate font-bold">
+    <div className="px-3 flex flex-wrap sm:flex-nowrap gap-3 bg-primary-light border border-white/5 rounded-[8px] w-full min-w-0 items-center justify-between py-2.5">
+      <div className={cn("min-w-0 flex-1")}>
+        <h4 className="truncate font-semibold text-sm">
           {isTask ? task.task_title : task.title}
         </h4>
       </div>
 
       {isTask ? (
-        <h4 className="flex items-center gap-2 w-40">
-          {formattedStart} <ArrowRight size={15} /> {formattedEnd}
-        </h4>
+        <span className="flex items-center gap-1.5 text-xs text-text-secondary shrink-0 whitespace-nowrap">
+          {formattedStart} <ArrowRight className="size-3.5 shrink-0" /> {formattedEnd}
+        </span>
       ) : (
-        <h4 className="flex items-center gap-2 w-40">
+        <span className="flex items-center gap-1.5 text-xs text-text-secondary shrink-0 whitespace-nowrap">
           {formattedMeetDate} @ {formattedMeetTime}
-        </h4>
+        </span>
       )}
 
-      <h4>{isTask ? task.task_description : task.venue}</h4>
+      <span className="text-xs text-text-secondary truncate max-w-[160px]">
+        {isTask ? task.task_description : task.venue}
+      </span>
 
-      <div>
-        <SquareArrowOutUpRight size={20} onClick={() => openSheet(`${isTask ? "task" : "meeting"}`, task)} className="cursor-pointer"/>
-      </div>
+      <button
+        type="button"
+        aria-label={`Open ${isTask ? "task" : "meeting"}`}
+        onClick={() => openSheet(`${isTask ? "task" : "meeting"}`, task)}
+        className="rounded-[6px] p-1 text-text-secondary hover:text-text-primary hover:bg-Secondary transition-colors shrink-0 cursor-pointer"
+      >
+        <SquareArrowOutUpRight className="size-4" />
+      </button>
     </div>
   );
 };

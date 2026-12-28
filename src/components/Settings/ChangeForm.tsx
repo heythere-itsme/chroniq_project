@@ -110,60 +110,64 @@ const ChangeUserDetails = ({ data }: Props) => {
     : data.avatar_url;
 
   return (
-    <div>
-      <h2 className="font-bold mx-5">Change User Details</h2>
-      <div className="w-full h-[2px] bg-white/30 my-3"></div>
-      <div className="bg-Secondary py-5 px-3 w-fit rounded-[4px] mx-auto">
-        <div className="bg-primary-light w-fit flex gap-10 px-5 py-3 my-5 rounded-3xl">
+    <div className="px-4 sm:px-6 pb-8 pt-2 space-y-4">
+      <h2 className="font-bold pr-10">Change User Details</h2>
+      <div className="w-full h-px bg-white/15" />
+      <div className="bg-Secondary border border-white/10 p-4 sm:p-5 w-full rounded-[10px] space-y-5">
+        <div className="bg-primary-light border border-white/10 w-full flex items-center gap-4 px-4 py-3 rounded-[12px]">
           <Image
             src={previewAvatar}
-            width={80}
-            height={80}
-            className="rounded-2xl"
+            width={64}
+            height={64}
+            className="rounded-xl size-16 object-cover shrink-0"
             alt="preview"
           />
-          <div>
-            <h4 className="w-30">{watchedName || "Name"}</h4>
-            <h4 className="w-30">{watchedUsername || data.user_name}</h4>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-semibold truncate">{watchedName || "Name"}</h4>
+            <p className="text-sm text-text-secondary truncate">@{watchedUsername || data.user_name}</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2 flex items-center gap-2 h-10">
-            <Label htmlFor="user_name" className="font-semibold w-18">
+          <div className="space-y-1.5">
+            <Label htmlFor="user_name" className="font-semibold">
               Username
             </Label>
-            <Input id="user_name" {...register("user_name")} className="w-50" />
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <Input id="user_name" {...register("user_name")} className="flex-1 min-w-[180px]" />
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-1.5 bg-Selected/20 hover:bg-Selected/35 border border-Selected/40 px-3 h-9 rounded-[6px] cursor-pointer text-sm font-medium shrink-0 transition-colors"
+                onClick={handleCheck}
+              >
+                <span>Check</span>
+                <CircleCheck className="size-4 shrink-0" />
+              </button>
+            </div>
             {errors.user_name && (
-              <p className="!text-red-500 text-sm">
+              <p className="!text-alert-accent text-xs">
                 {errors.user_name.message}
               </p>
             )}
-            <div
-              className="bg-Selected/20 hover:bg-Selected/50 flex items-center w-fit gap-2 px-2 h-fit rounded-[4px] cursor-pointer"
-              onClick={handleCheck}
-            >
-              Check <CircleCheck size={20} />
-            </div>
           </div>
 
-          <div className="space-y-2 flex items-center gap-2">
-            <Label htmlFor="name" className="font-semibold w-18">
+          <div className="space-y-1.5">
+            <Label htmlFor="name" className="font-semibold">
               Name
             </Label>
-            <Input id="name" {...register("name")} className="w-50" />
+            <Input id="name" {...register("name")} className="w-full" />
             {errors.name && (
-              <p className="!text-red-500 text-sm">{errors.name.message}</p>
+              <p className="!text-alert-accent text-xs">{errors.name.message}</p>
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="avatar_url" className="font-semibold">
               Avatar URL
             </Label>
-            <Input id="avatar_url" {...register("avatar_url")} className="w-full max-w-[440px]" />
+            <Input id="avatar_url" {...register("avatar_url")} className="w-full" />
             {errors.avatar_url && (
-              <p className="!text-red-500 text-sm">
+              <p className="!text-alert-accent text-xs">
                 {errors.avatar_url.message}
               </p>
             )}
@@ -172,7 +176,7 @@ const ChangeUserDetails = ({ data }: Props) => {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="bg-Selected/20 cursor-pointer hover:bg-Selected/50"
+            className="bg-Selected text-black hover:bg-Selected/90 font-semibold cursor-pointer"
           >
             {isSubmitting ? "Updating..." : "Update Profile"}
           </Button>

@@ -98,74 +98,77 @@ const SubTaskRow = ({ task }: { task: SubTask }) => {
   };
 
   return (
-    <div className="p-2">
-      <div className="SubTask-Row">
+    <div className="py-1 w-full">
+      <div className="SubTask-Row justify-between gap-3 w-full">
         {!isEditing ? (
-          <div>
-            <div className="flex justify-between">
-              <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <Checkbox
                   onClick={() => handleCheck(task.id)}
                   checked={task.is_completed}
-                  className="h-5 w-5"
+                  className="size-5 shrink-0"
                 />
-                <h4 className="w-60">{task.sub_task_title}</h4>
+                <h4 className="text-sm font-medium truncate min-w-0">{task.sub_task_title}</h4>
               </div>
-              <div className="flex items-center">
-                <h4 className="w-20">Due Date:</h4>
-                <h4 className="w-25">
+              <div className="flex items-center gap-1.5 text-xs text-text-secondary shrink-0">
+                <span>Due:</span>
+                <span className="font-medium text-text-primary tabular-nums">
                   {format(new Date(task.end_date), "PP")}
-                </h4>
+                </span>
               </div>
             </div>
-            <div className="flex justify-between pr-10">
-              <h5 className="ml-5 !text-text-secondary">{task.task_description}</h5>
-              <h4 className="flex items-center gap-2">
-                Priority:
-                {
-                  <Tags
-                    name={task.priority}
-                    color={
-                      task.priority === "High"
-                        ? "rgba(42,172,82,.3)"
-                        : task.priority === "Medium"
-                        ? "rgba(153,102,255,.3)"
-                        : "rgba(254,231,92,.3)"
-                    }
-                    dotcolor={
-                      task.priority === "High"
-                        ? "hsl(120, 60%, 50%)"
-                        : task.priority === "Medium"
-                        ? "hsl(260, 60%, 50%)"
-                        : "hsl(60, 60%, 50%)"
-                    }
-                  />
-                }
-              </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 pl-7">
+              <h5 className="text-xs !text-text-secondary truncate min-w-0 flex-1">{task.task_description}</h5>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Tags
+                  name={task.priority}
+                  color={
+                    task.priority === "High"
+                      ? "rgba(42,172,82,.3)"
+                      : task.priority === "Medium"
+                      ? "rgba(153,102,255,.3)"
+                      : "rgba(254,231,92,.3)"
+                  }
+                  dotcolor={
+                    task.priority === "High"
+                      ? "hsl(120, 60%, 50%)"
+                      : task.priority === "Medium"
+                      ? "hsl(260, 60%, 50%)"
+                      : "hsl(60, 60%, 50%)"
+                  }
+                />
+              </div>
             </div>
           </div>
         ) : (
-          <div className="w-[490px]">
-            <div className="flex justify-between pr-10">
+          <div className="w-full min-w-0 space-y-3 p-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Input
                 value={editData.sub_task_title || ""}
                 onChange={(e) =>
                   setEditData({ ...editData, sub_task_title: e.target.value })
                 }
                 placeholder="Title"
-                className="!w-60"
+                className="flex-1 min-w-[160px]"
               />
 
               {/* Calendar */}
-              <div className="flex gap-2 items-center">
-                <h4>
+              <div className="flex gap-2 items-center shrink-0">
+                <span className="text-xs text-text-secondary">
                   {editData.end_date
                     ? format(new Date(editData.end_date), "PPP")
                     : "No date"}
-                </h4>
+                </span>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <CalendarIcon className="h-5 w-5 cursor-pointer" />
+                    <button
+                      type="button"
+                      aria-label="Pick subtask due date"
+                      className="inline-flex items-center justify-center size-8 rounded-[6px] bg-Secondary hover:bg-button-prim cursor-pointer"
+                    >
+                      <CalendarIcon className="size-4 shrink-0" />
+                    </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
@@ -187,7 +190,7 @@ const SubTaskRow = ({ task }: { task: SubTask }) => {
               </div>
             </div>
 
-            <div className="flex justify-between pr-10 mt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Input
                 value={editData.task_description || ""}
                 onChange={(e) =>
@@ -197,11 +200,11 @@ const SubTaskRow = ({ task }: { task: SubTask }) => {
                   })
                 }
                 placeholder="Description"
-                className="!w-60"
+                className="flex-1 min-w-[160px]"
               />
               {/* priority */}
-              <div className="flex gap-1 items-center">
-                <h4>Priority :</h4>
+              <div className="flex gap-1.5 items-center shrink-0">
+                <span className="text-xs text-text-secondary">Priority:</span>
                 <Select
                   value={editData.priority}
                   onValueChange={(value) =>
@@ -241,18 +244,20 @@ const SubTaskRow = ({ task }: { task: SubTask }) => {
             </div>
 
             {/* Button */}
-            <div className="flex flex-col mt-4 gap-2">
+            <div className="flex items-center justify-end gap-2 pt-1">
               <Button
-                onClick={handleEditSubmit}
-                className="bg-[hsl(120,30%,30%)] hover:bg-[hsl(120,61%,30%)] cursor-pointer h-5"
-              >
-                Save
-              </Button>
-              <Button
+                type="button"
                 onClick={() => setIsEditing(false)}
-                className="bg-[hsl(0,0%,15%)] hover:bg-[hsl(0,0%,20%)] cursor-pointer h-5"
+                className="bg-Secondary hover:bg-button-prim cursor-pointer h-8 px-3 text-xs"
               >
                 Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleEditSubmit}
+                className="bg-Selected hover:bg-Selected/90 !text-black font-semibold cursor-pointer h-8 px-3 text-xs"
+              >
+                Save
               </Button>
             </div>
           </div>
@@ -261,9 +266,14 @@ const SubTaskRow = ({ task }: { task: SubTask }) => {
           <DropdownMenu>
             <DropdownMenuTrigger
               asChild
-              className="bg-Secondary rounded-[4px] w-8 cursor-pointer hover:bg-primary-light items-center"
             >
-              <Ellipsis className="cursor-pointer rotate-90" />
+              <button
+                type="button"
+                aria-label="Subtask actions"
+                className="inline-flex items-center justify-center bg-Secondary rounded-[6px] size-8 shrink-0 cursor-pointer hover:bg-button-prim transition-colors"
+              >
+                <Ellipsis className="size-4 rotate-90" />
+              </button>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="bg-Secondary space-y-2">

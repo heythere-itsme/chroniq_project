@@ -97,12 +97,13 @@ const SidebarCalendar = () => {
           <button onClick={() => setCurrentDate(subMonths(currentDate, 1))}>
             <ChevronLeft className="cursor-pointer" />
           </button>
-          <h5
+          <button
+            type="button"
             onClick={() => setCurrentDate(new Date())}
-            className="bg-primary-light cursor-pointer px-1 h-5 rounded-[4px] hover:bg-Secondary"
+            className="bg-primary-light cursor-pointer px-2 py-0.5 text-xs leading-normal rounded-[4px] hover:bg-Secondary transition-colors"
           >
             Today
-          </h5>
+          </button>
           <button onClick={() => setCurrentDate(addMonths(currentDate, 1))}>
             <ChevronRight className="cursor-pointer" />
           </button>

@@ -48,14 +48,10 @@ interface ItemRowsProps {
   data: taskType | meetingType | noteType;
 }
 
-const Tag = ({ name }: { name: string; }) => (
-  <h5
-    className={cn(
-      "w-fit h-[14px] px-1 text-xs rounded-[2px] justify-center flex items-center font-medium bg-Secondary",
-    )}
-  >
+const Tag = ({ name }: { name: string }) => (
+  <span className="inline-flex items-center justify-center whitespace-nowrap rounded-[4px] bg-Secondary border border-white/10 px-2 py-0.5 text-xs font-medium leading-normal">
     {name}
-  </h5>
+  </span>
 );
 
 const ItemRows = ({ type, data }: ItemRowsProps) => {
@@ -74,7 +70,7 @@ const ItemRows = ({ type, data }: ItemRowsProps) => {
         border
       )}
     >
-      <div className="w-14 shrink-0">
+      <div className="min-w-[68px] shrink-0">
         <Tag name={label} />
       </div>
       <h4 className="font-medium min-w-0 flex-1 truncate">{Title}</h4>

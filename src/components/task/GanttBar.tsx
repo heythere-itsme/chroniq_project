@@ -53,7 +53,8 @@ export const GanttBar = ({
   const activeEnd = preview?.end ?? range.end;
   const durationDays = differenceInCalendarDays(activeEnd, activeStart) + 1;
   const leftPx = differenceInCalendarDays(activeStart, windowStart) * pxPerDay;
-  const widthPx = Math.max(pxPerDay, durationDays * pxPerDay);
+  const widthPx = Math.max(20, durationDays * pxPerDay);
+  const showInlineLabel = widthPx >= 48;
 
   const progress = getTaskProgressPercent(task);
   const style = getStatusStyle(task);
@@ -214,17 +215,19 @@ export const GanttBar = ({
           />
 
           {/* Label */}
-          <div className="relative z-10 flex h-full items-center gap-1.5 px-3 overflow-hidden pointer-events-none">
-            {range.wasInverted && (
-              <AlertTriangle
-                className="size-3.5 shrink-0 text-hold-accent"
-                aria-hidden="true"
-              />
-            )}
-            <span className="truncate text-xs font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
-              {task.task_title}
-            </span>
-          </div>
+          {showInlineLabel && (
+            <div className="relative z-10 flex h-full items-center gap-1.5 px-3.5 overflow-hidden pointer-events-none">
+              {range.wasInverted && (
+                <AlertTriangle
+                  className="size-3.5 shrink-0 text-hold-accent"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="truncate text-xs font-semibold text-white leading-normal drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
+                {task.task_title}
+              </span>
+            </div>
+          )}
 
           {/* Left resize handle */}
           <button

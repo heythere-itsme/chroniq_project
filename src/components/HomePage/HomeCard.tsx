@@ -70,17 +70,17 @@ export const CardHeader = ({
     : config.meeting.progressFn(data as meetingType[]);
 
   return (
-    <div className="flex items-center justify-between w-full border-[1.5px] border-[hsl(120,15%,20%)] px-10 py-3 rounded-t-[10px]">
-      <div>
-        <div className="flex items-center gap-3">
-          <h3 className="font-semibold">{type == "task" ? "Tasks" : "Meetings"}</h3>
-        </div>
-        <h5>{type == "task" ? "In Progress" : "Today Appointment"} : {count}</h5>
+    <div className="flex flex-wrap items-center justify-between gap-4 w-full border border-[hsl(120,15%,20%)] bg-Secondary/40 px-5 sm:px-6 py-3.5 rounded-t-[10px]">
+      <div className="min-w-0">
+        <h3 className="font-semibold leading-snug">{type == "task" ? "Tasks" : "Meetings"}</h3>
+        <h5 className="text-sm text-text-secondary leading-normal">
+          {type == "task" ? "In Progress" : "Today Appointment"}: {count}
+        </h5>
       </div>
-      <div className="w-30 space-y-1">
-        <div className="flex gap-3 items-center">
-          <h4>{type == "task" ? "Completed" : "Attended"}</h4>
-          <h5>{progress}%</h5>
+      <div className="w-36 shrink-0 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm leading-normal">{type == "task" ? "Completed" : "Attended"}</h4>
+          <h5 className="text-xs font-semibold tabular-nums leading-normal">{progress}%</h5>
         </div>
         <Progress value={progress} />
       </div>

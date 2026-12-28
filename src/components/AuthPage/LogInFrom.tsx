@@ -61,14 +61,17 @@ const LogInFrom = () => {
           name="user_password"
           placeholder="Password"
           type={showPassword ? "text" : "password"}
+          rightAdornment={
+            <button
+              type="button"
+              onClick={togglePassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="rounded-[4px] p-1 text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          }
         />
-        <div className="absolute top-30 right-2">
-          {showPassword ? (
-            <EyeOff className="cursor-pointer" onClick={togglePassword} />
-          ) : (
-            <Eye className="cursor-pointer" onClick={togglePassword} />
-          )}
-        </div>
         <div className="text-right">
           <Link href="/passwordreset" className="text-4 !text-Selected">
             Forgot Password?

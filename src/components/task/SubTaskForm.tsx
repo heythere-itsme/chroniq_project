@@ -68,11 +68,11 @@ export const AddSubTaskForm = () => {
           e.stopPropagation()
           form.handleSubmit(onSubmit)(e);
         }}
-        className="relative pb-10"
+        className="space-y-4 w-full"
       >
-        <h4 className="mb-4">Sub Task Form</h4>
+        <h4 className="font-semibold">Sub Task Form</h4>
 
-        <div className="space-y-5">
+        <div className="space-y-3">
           <FormField
             control={form.control}
             name="sub_task_title"
@@ -82,7 +82,7 @@ export const AddSubTaskForm = () => {
                   <Input
                     placeholder="Title"
                     {...field}
-                    className="w-60 !text-3 font-semibold"
+                    className="w-full text-sm font-semibold"
                   />
                 </FormControl>
                 <FormMessage />
@@ -90,8 +90,8 @@ export const AddSubTaskForm = () => {
             )}
           />
 
-          <div className="flex gap-2 items-center">
-            <h4 className="w-25">Priority</h4>
+          <div className="flex gap-3 items-center justify-between">
+            <h5 className="text-sm text-text-secondary shrink-0">Priority</h5>
             <FormField
               control={form.control}
               name="priority"
@@ -138,8 +138,8 @@ export const AddSubTaskForm = () => {
             />
           </div>
 
-          <div className="flex items-center">
-            <h4 className="w-30">Due By</h4>
+          <div className="flex gap-3 items-center justify-between">
+            <h5 className="text-sm text-text-secondary shrink-0">Due By</h5>
             <FormField
               control={form.control}
               name="end_date"
@@ -148,7 +148,7 @@ export const AddSubTaskForm = () => {
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
-                        <Button className="bg-primary-light cursor-pointer h-5 hover:bg-[hsl(0,0%,20%)]">
+                        <Button type="button" className="bg-primary-light cursor-pointer h-8 px-3 text-xs hover:bg-button-prim">
                           {field.value ? format(field.value, "PPP") : "Select"}
                         </Button>
                       </FormControl>
@@ -177,7 +177,8 @@ export const AddSubTaskForm = () => {
                   <textarea
                     placeholder="Description"
                     {...field}
-                    className="w-60 font-semibold !text-3"
+                    rows={3}
+                    className="w-full rounded-[6px] border border-white/10 bg-primary-dark px-3 py-2 text-sm resize-none"
                   />
                 </FormControl>
                 <FormMessage />
@@ -186,14 +187,16 @@ export const AddSubTaskForm = () => {
           />
         </div>
 
-        <Button
-          type="button"
-          className="h-5 !bg-[hsl(120,30%,30%)] hover:!bg-[hsl(120,61%,30%)] cursor-pointer mt-5 absolute right-3 !rounded-[4px]"
-          onClick={form.handleSubmit(onSubmit)}
-        >
-          <PlusIcon size={10} strokeWidth={3} />
-          Add
-        </Button>
+        <div className="flex justify-end pt-1">
+          <Button
+            type="button"
+            className="h-8 px-3 bg-Selected hover:bg-Selected/90 !text-black font-semibold cursor-pointer rounded-[6px] inline-flex items-center gap-1.5"
+            onClick={form.handleSubmit(onSubmit)}
+          >
+            <PlusIcon className="size-4 shrink-0" stroke="#000" />
+            <span>Add</span>
+          </Button>
+        </div>
       </form>
     </Form>
   );
@@ -206,15 +209,17 @@ export const SubTaskForm = ({ id }: { id?: string }) => {
   return (
     <div>
       <Popover>
-        <PopoverTrigger>
-          <AddSubTask />
+        <PopoverTrigger asChild>
+          <button type="button" className="cursor-pointer">
+            <AddSubTask />
+          </button>
         </PopoverTrigger>
-        <PopoverContent>
+        <PopoverContent className="w-[min(320px,90vw)] bg-Secondary border border-white/15">
           <AddSubTaskForm />
         </PopoverContent>
       </Popover>
 
-      <div className="overflow-auto h-[400px] w-fit">
+      <div className="overflow-y-auto max-h-[360px] w-full space-y-2 mt-3">
         {error && <h4>Error: Try Later</h4>}
         {tasks.map((task) => (
           <SubTaskRow task={task} key={task.id} />

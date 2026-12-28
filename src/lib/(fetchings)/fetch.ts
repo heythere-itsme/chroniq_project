@@ -31,7 +31,7 @@ export const getUserDetails = async () => {
     .from("user_info")
     .select("*") // 👈 Use "*" or specific column names, not '1'
     .eq("id", user.id) // 👈 Match against 'id' in user_info (if 'id' = auth UID)
-    .single(); // 👈 Optional: use this if you expect exactly one row
+    .maybeSingle(); // 👈 Return null cleanly if row doesn't exist yet
 
   if (error) {
     console.error("Failed to fetch user data", error.message);

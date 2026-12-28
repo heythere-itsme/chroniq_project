@@ -38,14 +38,17 @@ const HandleSignUpSubmit = async ({
       return;
     }
 
-    const { error: insertError } = await supabase.from("user_info").insert({
-      id: userId,
-      name,
-      user_name,
-      user_email,
-      avatar_url,
-      createdAt: new Date().toISOString(),
-    });
+    const { error: insertError } = await supabase.from("user_info").upsert(
+      {
+        id: userId,
+        name,
+        user_name,
+        user_email: user_email.trim(),
+        avatar_url,
+        createdAt: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
 
     if (insertError) {
       toast.error("Error. Please try again.");

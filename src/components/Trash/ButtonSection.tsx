@@ -2,10 +2,8 @@
 import { meetingType, noteType, taskType } from "@/index";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { textAnimation } from "@/lib/utils/gsapAnimation";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { RotateCw, Trash } from "lucide-react";
-import { useRef } from "react";
 import { toast } from "sonner";
 
 type TrashItem = taskType | meetingType | noteType;
@@ -41,25 +39,21 @@ const TrashButton = ({
   onClick: () => void;
 }) => {
   const { text, Icon, className } = Config[type];
-  const textRef = useRef(null);
-  const iconRef = useRef(null);
-  const { handleEnter, handleLeave } = textAnimation(textRef, iconRef);
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
       className={cn(
-        "flex items-center gap-3 px-2 py-1 rounded-[4px] w-fit cursor-pointer",
+        "inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[8px] cursor-pointer transition hover:brightness-110 whitespace-nowrap",
         className
       )}
-      onClick={onClick}
-      onMouseOver={handleEnter}
-      onMouseLeave={handleLeave}
     >
-      <h5 className="!text-black font-semibold" ref={textRef}>
+      <span className="!text-black text-sm font-semibold leading-normal">
         {text}
-      </h5>
-      <Icon ref={iconRef} color="#000000" size={20} />
-    </div>
+      </span>
+      <Icon className="size-4 shrink-0" color="#000000" />
+    </button>
   );
 };
 

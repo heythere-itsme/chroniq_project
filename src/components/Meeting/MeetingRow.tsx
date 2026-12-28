@@ -119,16 +119,18 @@ export const MeetingRowList = ({ data }: { data: meetingType }) => {
   });
 
   return (
-    <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center justify-between w-full bg-Secondary px-3 rounded-[4px] py-1">
-        <Checkbox
-          className="bg-white border-black !rounded-[4px] hover:!bg-Selected border"
-          checked={data.is_completed}
-          onClick={() => handleCheck({ task: data, table: "meetings", query })}
-        />
-        <h4 className="w-50 overflow-ellipsis">{data.title}</h4>
+    <div className="flex items-center justify-between w-full gap-2 min-w-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <Checkbox
+            className="bg-white border-black !rounded-[4px] hover:!bg-Selected border size-5 shrink-0"
+            checked={data.is_completed}
+            onClick={() => handleCheck({ task: data, table: "meetings", query })}
+          />
+          <h4 className="truncate min-w-0 text-sm font-medium">{data.title}</h4>
+        </div>
 
-         <div className="flex gap-1 w-20">
+        <div className="flex gap-1.5 items-center shrink-0">
           {data.priority == "High" && (
             <Tags
               name="High"
@@ -152,46 +154,51 @@ export const MeetingRowList = ({ data }: { data: meetingType }) => {
           )}
         </div>
 
-        <div className="flex gap-1 items-center w-40">
-          <h4>{date}</h4>
-          <AtSign size={15} />
-          <h4>{time}</h4>
+        <div className="flex gap-1.5 items-center text-xs text-text-secondary shrink-0 whitespace-nowrap">
+          <span>{date}</span>
+          <AtSign className="size-3.5 shrink-0" />
+          <span className="tabular-nums">{time}</span>
         </div>
 
-        <h4 className='w-30'>{data.venue}</h4>
+        <span className='text-xs text-text-secondary truncate max-w-[140px]'>{data.venue}</span>
 
-        <div className="w-30 h-fit">
-          {Array.isArray(data.invite) && data.invite.length > 0 && (
-            <div className="flex gap-1">
-              {data.invite.map((user) => (
-                <Image
-                  key={user.id}
-                  src={user.avatar_url}
-                  alt={user.user_name}
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-full border object-cover"
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        {Array.isArray(data.invite) && data.invite.length > 0 && (
+          <div className="flex gap-1 shrink-0">
+            {data.invite.map((user) => (
+              <Image
+                key={user.id}
+                src={user.avatar_url}
+                alt={user.user_name}
+                width={28}
+                height={28}
+                className="size-7 rounded-full border object-cover shrink-0"
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild className="bg-Secondary rounded-[4px] w-8 cursor-pointer hover:bg-primary-light items-center">
-          <Ellipsis className="cursor-pointer" />
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Meeting actions"
+            className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
+          >
+            <Ellipsis className="size-4" />
+          </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="bg-Secondary space-y-2">
-          <DropdownMenuItem onClick={() => openSheet("meeting", data)}>
-            <SquarePen size={20} />
+        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+          <DropdownMenuItem onClick={() => openSheet("meeting", data)} className="cursor-pointer gap-2">
+            <SquarePen className="size-4 shrink-0" />
             Edit
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => handleDelete({ data: data, table: "meetings", query })}
+            className="cursor-pointer gap-2"
           >
-            <Trash size={20} />
+            <Trash className="size-4 shrink-0" />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -216,55 +223,62 @@ export const MeetingRowComp = ({ data }: { data: meetingType }) => {
   });
 
   return (
-    <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center justify-between w-full bg-Secondary px-3 rounded-[4px] py-1">
-        <Checkbox
-          className="bg-white border-black !rounded-[4px] hover:!bg-Selected border"
-          checked={data.is_completed}
-          onClick={() => handleCheck({ task: data, table: "meetings", query })}
-        />
-        <h4 className="w-50 overflow-ellipsis">{data.title}</h4>
-
-        <div className="flex gap-1 items-center w-40">
-          <h4>{date}</h4>
-          <AtSign size={15} />
-          <h4>{time}</h4>
+    <div className="flex items-center justify-between w-full gap-2 min-w-0">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 w-full min-w-0 bg-Secondary border border-white/5 px-3 rounded-[8px] py-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <Checkbox
+            className="bg-white border-black !rounded-[4px] hover:!bg-Selected border size-5 shrink-0"
+            checked={data.is_completed}
+            onClick={() => handleCheck({ task: data, table: "meetings", query })}
+          />
+          <h4 className="truncate min-w-0 text-sm font-medium">{data.title}</h4>
         </div>
 
-        <h4 className='w-30'>{data.venue}</h4>
-
-        <div className="w-30 h-fit">
-          {Array.isArray(data.invite) && data.invite.length > 0 && (
-            <div className="flex gap-1">
-              {data.invite.map((user) => (
-                <Image
-                  key={user.id}
-                  src={user.avatar_url}
-                  alt={user.user_name}
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-full border object-cover"
-                />
-              ))}
-            </div>
-          )}
+        <div className="flex gap-1.5 items-center text-xs text-text-secondary shrink-0 whitespace-nowrap">
+          <span>{date}</span>
+          <AtSign className="size-3.5 shrink-0" />
+          <span className="tabular-nums">{time}</span>
         </div>
+
+        <span className='text-xs text-text-secondary truncate max-w-[140px]'>{data.venue}</span>
+
+        {Array.isArray(data.invite) && data.invite.length > 0 && (
+          <div className="flex gap-1 shrink-0">
+            {data.invite.map((user) => (
+              <Image
+                key={user.id}
+                src={user.avatar_url}
+                alt={user.user_name}
+                width={28}
+                height={28}
+                className="size-7 rounded-full border object-cover shrink-0"
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild className="bg-Secondary rounded-[4px] w-8 cursor-pointer hover:bg-primary-light items-center">
-          <Ellipsis className="cursor-pointer" />
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Meeting actions"
+            className="inline-flex items-center justify-center bg-Secondary border border-white/5 rounded-[8px] size-8 shrink-0 cursor-pointer hover:bg-primary-light transition-colors"
+          >
+            <Ellipsis className="size-4" />
+          </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="bg-Secondary space-y-2">
-          <DropdownMenuItem onClick={() => openSheet("meeting", data)}>
-            <SquarePen size={20} />
+        <DropdownMenuContent className="bg-Secondary border border-white/10 space-y-1">
+          <DropdownMenuItem onClick={() => openSheet("meeting", data)} className="cursor-pointer gap-2">
+            <SquarePen className="size-4 shrink-0" />
             Edit
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => handleDelete({ data: data, table: "meetings", query })}
+            className="cursor-pointer gap-2"
           >
-            <Trash size={20} />
+            <Trash className="size-4 shrink-0" />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>

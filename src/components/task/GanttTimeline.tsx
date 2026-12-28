@@ -607,7 +607,7 @@ export const GanttTimeline = ({
                       style={{ left: `${todayOffsetPx + pxPerDay / 2}px` }}
                       className="pointer-events-none absolute inset-y-0 w-0.5 bg-Selected z-20"
                     >
-                      <span className="absolute -top-6 -translate-x-1/2 rounded-[4px] bg-Selected px-1.5 py-0.5 text-[10px] font-bold text-black shadow">
+                      <span className="absolute top-0 -translate-x-1/2 rounded-b-[4px] bg-Selected px-1.5 py-0.5 text-[9px] font-bold leading-none text-black shadow">
                         Today
                       </span>
                     </div>

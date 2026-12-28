@@ -27,29 +27,35 @@ export async function POST() {
     .from("user_info")
     .select("id")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
-  if (fetchError && fetchError.code !== "PGRST116") {
+  if (fetchError) {
     return NextResponse.json({ error: "DB lookup failed" }, { status: 500 });
   }
 
-  // ✅ If user doesn't exist, insert new
+  // ✅ If user doesn't exist, upsert idempotently (safe alongside auth trigger)
   if (!existingUser) {
     const metadata = user.user_metadata || {};
-    const user_name = `u_${user.id.slice(0, 6)}`;
+    const user_name = `u_${user.id.replace(/-/g, "").slice(0, 8)}`;
 
-    const { error: insertError } = await supabase.from("user_info").insert({
-      id: user.id,
-      name: metadata.full_name || metadata.name || "No Name",
-      user_email: user.email,
-      user_name,
-      avatar_url: metadata.avatar_url || "/chroniq.svg",
-      user_DOB: "",
-      createdAt: new Date().toISOString(),
-    });
+    const { error: insertError } = await supabase.from("user_info").upsert(
+      {
+        id: user.id,
+        name: metadata.full_name || metadata.name || "No Name",
+        user_email: user.email,
+        user_name,
+        avatar_url: metadata.avatar_url || "/chroniq.svg",
+        user_DOB: "",
+        createdAt: new Date().toISOString(),
+      },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
 
     if (insertError) {
-      return NextResponse.json({ error: "Insert failed" }, { status: 500 });
+      return NextResponse.json(
+        { error: `Insert failed: ${insertError.message}` },
+        { status: 500 }
+      );
     }
   }
 

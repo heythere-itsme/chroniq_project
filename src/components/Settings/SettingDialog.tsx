@@ -20,13 +20,13 @@ const SettingDialog = async ({
   return (
     <div
       className={cn(
-        "rounded-xl py-2 px-5 w-fit space-y-10 relative",
+        "rounded-[12px] border border-white/10 p-4 flex flex-col justify-between gap-6 w-full sm:w-[270px] min-h-[132px]",
         type == "ok" ? "bg-Selected/5" : "bg-alert-accent/5"
       )}
     >
-      <div className="flex items-center gap-20">
-        <h3 className="font-medium">{title}</h3>
-        <Icon size={30} />
+      <div className="flex items-center justify-between gap-4">
+        <h3 className="font-medium text-lg leading-snug">{title}</h3>
+        <Icon className="size-7 shrink-0" />
       </div>
       <ButtonDialog data={user} type="no" />
     </div>

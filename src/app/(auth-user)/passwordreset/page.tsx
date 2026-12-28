@@ -39,9 +39,19 @@ const PasswordResetPage = () => {
     toast.success("Email Sent, If account exist")
   }
   return (
-    <div className="auth-block relative">
-      <ArrowLeft className='absolute top-4 left-5 cursor-pointer' onClick={() => router.push('/login')} />
-      <h3 className="mb-4 text-center">Password Reset</h3>
+    <div className="auth-block">
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <button
+          type="button"
+          onClick={() => router.push('/login')}
+          aria-label="Back to login"
+          className="rounded-[6px] p-1.5 text-text-secondary hover:text-text-primary hover:bg-primary-light transition-colors cursor-pointer shrink-0"
+        >
+          <ArrowLeft className="size-5" />
+        </button>
+        <h3 className="text-center font-semibold">Password Reset</h3>
+        <span className="size-8 shrink-0" aria-hidden="true" />
+      </div>
         <Form {...form}>
             <form onSubmit={form.handleSubmit(OnSubmit)} className='auth'>
               <FormInput form={form} name="user_email" placeholder="Email" />

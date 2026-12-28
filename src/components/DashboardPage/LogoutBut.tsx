@@ -1,16 +1,10 @@
 "use client";
 import { handleLogout } from "@/lib/(fetchings)/fetchClient";
-import { textAnimation } from "@/lib/utils/gsapAnimation";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useRef } from "react";
+import React from "react";
 
 const LogoutBut = () => {
-  const iconRef = useRef(null);
-  const textRef = useRef(null);
-
-  const { handleEnter, handleLeave } = textAnimation(textRef, iconRef);
-
   const router = useRouter();
 
   const handleButton = async () => {
@@ -18,17 +12,14 @@ const LogoutBut = () => {
     router.push("/login");
   };
   return (
-    <div
-      className="flex gap-2 bg-[#BA494B] px-3 rounded-[4px] items-center py-1 cursor-pointer"
+    <button
+      type="button"
       onClick={handleButton}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
+      className="group w-full flex items-center justify-center gap-2 bg-[#BA494B] hover:bg-[#a63d3f] px-3 py-2 rounded-[8px] transition-colors cursor-pointer"
     >
-      <h4 className="text-center h-3" ref={textRef}>
-        LogOut
-      </h4>
-      <LogOut className="h-fit" size={20} ref={iconRef} />
-    </div>
+      <span className="text-sm font-semibold leading-normal">Log Out</span>
+      <LogOut className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+    </button>
   );
 };
 
