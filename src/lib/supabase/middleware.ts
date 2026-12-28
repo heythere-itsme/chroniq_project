@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { DEV_SESSION_COOKIE, isLocalDevMode } from "./config";
+import { DEV_SESSION_COOKIE, getSupabaseKey, getSupabaseUrl, isLocalDevMode } from "./config";
 
 export async function updateSession(request: NextRequest) {
   if (isLocalDevMode()) {
@@ -23,8 +23,8 @@ export async function updateSession(request: NextRequest) {
   });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    getSupabaseUrl()!,
+    getSupabaseKey()!,
     {
       cookies: {
         getAll() {

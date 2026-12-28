@@ -43,9 +43,7 @@ export async function POST() {
       name: metadata.full_name || metadata.name || "No Name",
       user_email: user.email,
       user_name,
-      avatar_url:
-        metadata.avatar_url ||
-        "https://nuqtcmecgufdbfzwtjwd.supabase.co/storage/v1/object/public/avatar/avatar-default.svg",
+      avatar_url: metadata.avatar_url || "/chroniq.svg",
       user_DOB: "",
       createdAt: new Date().toISOString(),
     });

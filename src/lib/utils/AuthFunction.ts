@@ -20,8 +20,7 @@ const HandleSignUpSubmit = async ({
 
     const { name, user_email, user_password } = data;
     const user_name = generateRandomUsername();
-    const avatar_url =
-      "https://nuqtcmecgufdbfzwtjwd.supabase.co/storage/v1/object/public/avatar/avatar-default.svg";
+    const avatar_url = "/chroniq.svg";
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: user_email.trim(),

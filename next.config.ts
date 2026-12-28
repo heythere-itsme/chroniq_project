@@ -21,7 +21,8 @@ const nextConfig: NextConfig = {
   { protocol: 'https', hostname: 'photobucket.com', pathname: '/**' },
   { protocol: 'https', hostname: 'dropbox.com', pathname: '/**' },
   { protocol: 'https', hostname: 'dl.dropboxusercontent.com', pathname: '/**' },
-  { protocol: 'https', hostname: 'images.pexels.com', pathname: '/**' }
+  { protocol: 'https', hostname: 'images.pexels.com', pathname: '/**' },
+  { protocol: 'https', hostname: 'cicpamobftkiulwignus.supabase.co', pathname: '/**' }
 ],
   },
   // experimental: {
