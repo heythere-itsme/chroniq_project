@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { ElasticAnimation } from "@/lib/utils/gsapAnimation";
-import React, { cloneElement, type JSX, useRef } from "react";
+import React, { cloneElement, type JSX } from "react";
 
 export const TabDash = ({
   name,
@@ -14,11 +13,11 @@ export const TabDash = ({
   Click: () => void;
   compo: JSX.Element;
 }) => {
-  const Textref = useRef(null);
-
   const coloredIcon = cloneElement(compo, {
+    size: 16,
+    className: "size-4 shrink-0 block",
     stroke: isActive ? "#000000" : "#FFFFFF",
-    strokeWidth: isActive ? 2 : 1.5,
+    strokeWidth: isActive ? 2.2 : 1.75,
   });
 
   return (
@@ -27,21 +26,22 @@ export const TabDash = ({
       role="tab"
       aria-selected={isActive}
       className={cn(
-        "w-fit shrink-0 whitespace-nowrap px-2.5 py-1.5 cursor-pointer flex gap-2 rounded-[8px] items-center border transition-colors",
+        "inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap leading-none px-3 py-2 rounded-[8px] border transition-colors cursor-pointer",
         isActive
-          ? "bg-Selected border-Selected"
-          : "border-transparent hover:bg-Secondary hover:border-white/10"
+          ? "bg-Selected border-Selected text-black"
+          : "border-transparent text-text-primary hover:bg-Secondary hover:border-white/10"
       )}
       onClick={Click}
-      onMouseEnter={() => ElasticAnimation(Textref)}
     >
       {coloredIcon}
-      <h5
-        className={cn("text-sm", isActive && "!text-black font-semibold")}
-        ref={Textref}
+      <span
+        className={cn(
+          "text-sm leading-none",
+          isActive ? "text-black font-semibold" : "font-medium"
+        )}
       >
         {name}
-      </h5>
+      </span>
     </button>
   );
 };

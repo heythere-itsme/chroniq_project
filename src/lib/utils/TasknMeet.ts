@@ -297,6 +297,36 @@ const updateTaskDates = async ({
   return { ok: true };
 };
 
+const updateTaskStatus = async ({
+  id,
+  activity_status,
+  is_completed,
+  completion_per,
+}: {
+  id: string;
+  activity_status: taskType["activity_status"];
+  is_completed: boolean;
+  completion_per?: number;
+}): Promise<{ ok: boolean; error?: string }> => {
+  const supabase = createClient();
+  const patch: Record<string, unknown> = {
+    activity_status,
+    is_completed,
+    completed_at: is_completed ? new Date().toISOString() : null,
+  };
+  if (typeof completion_per === "number") {
+    patch.completion_per = completion_per;
+  }
+
+  const { error } = await supabase.from("tasks").update(patch).eq("id", id);
+
+  if (error) {
+    console.error("Error updating task status:", error.message);
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+};
+
 export {
   HandleTasksSubmit,
   handleCheck,
@@ -305,4 +335,5 @@ export {
   handleUsedSeconds,
   handleTimerDelete,
   updateTaskDates,
+  updateTaskStatus,
 };

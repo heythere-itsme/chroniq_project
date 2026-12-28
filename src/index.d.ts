@@ -12,6 +12,7 @@ export type taskType = {
   is_deleted: boolean;
   completed_at?: Date | string | null;
   deleted_at?: Date | string | null;
+  dependencies?: string[] | null;
   assign_to: Array<{id: string; avatar_url: string; user_name: string}>;
 };
 

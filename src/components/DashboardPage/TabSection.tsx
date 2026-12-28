@@ -45,7 +45,14 @@ const TabSection = () => {
       case "List":
         return <List tasks={tasks} />;
       case "Board":
-        return <Board />;
+        return (
+          <Board
+            tasks={tasks}
+            isLoading={isLoading}
+            isError={isError}
+            onRetry={() => refetch()}
+          />
+        );
       case "Timeline":
         return (
           <Timeline

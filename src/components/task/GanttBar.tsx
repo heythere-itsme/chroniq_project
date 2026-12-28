@@ -3,7 +3,7 @@
 import type { taskType } from "@/index";
 import { cn } from "@/lib/utils";
 import { addDays, differenceInCalendarDays, format } from "date-fns";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, GripVertical } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import {
@@ -31,9 +31,16 @@ type GanttBarProps = {
   windowStart: Date;
   pxPerDay: number;
   isSaving?: boolean;
+  showProgressLabel?: boolean;
   onOpen: (task: taskType) => void;
   onCommitDates: (task: taskType, start: Date, end: Date) => void;
+  onPreviewChange?: (
+    taskId: string,
+    preview: { start: Date; end: Date } | null
+  ) => void;
 };
+
+const DRAG_CLICK_THRESHOLD_PX = 4;
 
 export const GanttBar = ({
   task,
@@ -41,20 +48,27 @@ export const GanttBar = ({
   windowStart,
   pxPerDay,
   isSaving = false,
+  showProgressLabel = true,
   onOpen,
   onCommitDates,
+  onPreviewChange,
 }: GanttBarProps) => {
   const dragRef = useRef<DragState | null>(null);
-  const [preview, setPreview] = useState<{ start: Date; end: Date; mode: DragMode } | null>(
-    null
-  );
+  const [preview, setPreview] = useState<{
+    start: Date;
+    end: Date;
+    mode: DragMode;
+  } | null>(null);
 
   const activeStart = preview?.start ?? range.start;
   const activeEnd = preview?.end ?? range.end;
   const durationDays = differenceInCalendarDays(activeEnd, activeStart) + 1;
   const leftPx = differenceInCalendarDays(activeStart, windowStart) * pxPerDay;
-  const widthPx = Math.max(20, durationDays * pxPerDay);
-  const showInlineLabel = widthPx >= 48;
+  const widthPx = Math.max(22, durationDays * pxPerDay);
+
+  const showGrips = widthPx >= 42;
+  const showTitle = widthPx >= 72;
+  const showDuration = widthPx >= 115;
 
   const progress = getTaskProgressPercent(task);
   const style = getStatusStyle(task);
@@ -86,7 +100,7 @@ export const GanttBar = ({
     e.stopPropagation();
 
     const deltaPx = e.clientX - d.startX;
-    if (Math.abs(deltaPx) >= 3) d.moved = true;
+    if (Math.abs(deltaPx) >= DRAG_CLICK_THRESHOLD_PX) d.moved = true;
 
     const deltaDays = Math.round(deltaPx / pxPerDay);
     let nextStart = d.origStart;
@@ -110,6 +124,7 @@ export const GanttBar = ({
       d.previewStart = nextStart;
       d.previewEnd = nextEnd;
       setPreview({ start: nextStart, end: nextEnd, mode: d.mode });
+      onPreviewChange?.(task.id, { start: nextStart, end: nextEnd });
     }
   };
 
@@ -124,6 +139,7 @@ export const GanttBar = ({
 
     dragRef.current = null;
     setPreview(null);
+    onPreviewChange?.(task.id, null);
 
     if (cancelled) return;
 
@@ -186,7 +202,7 @@ export const GanttBar = ({
           aria-label={`${task.task_title}, ${formatRangeLabel(
             activeStart,
             activeEnd
-          )}, ${durationDays} day${durationDays === 1 ? "" : "s"}, ${style.label}. Press arrow keys to shift dates or Enter to edit.`}
+          )}, ${durationDays} day${durationDays === 1 ? "" : "s"}, ${progress}% complete, ${style.label}. Press arrow keys to shift dates or Enter to edit.`}
           aria-busy={isSaving}
           onPointerDown={(e) => beginDrag(e, "move")}
           onPointerMove={updateDrag}
@@ -195,7 +211,7 @@ export const GanttBar = ({
           onKeyDown={handleBarKeyDown}
           style={{ left: `${leftPx}px`, width: `${widthPx}px` }}
           className={cn(
-            "group absolute top-1/2 -translate-y-1/2 h-8 rounded-[6px] border select-none touch-none overflow-visible transition-shadow",
+            "group absolute top-1/2 -translate-y-1/2 h-[34px] rounded-[7px] border select-none touch-none overflow-visible transition-shadow flex items-center",
             style.trackClass,
             style.borderClass,
             isDragging
@@ -204,32 +220,15 @@ export const GanttBar = ({
             isSaving && "opacity-60 pointer-events-none"
           )}
         >
-          {/* Progress fill */}
-          <div
-            className={cn(
-              "absolute inset-y-0 left-0 rounded-l-[5px] transition-[width] duration-150",
-              progress >= 100 && "rounded-r-[5px]",
-              style.fillClass
-            )}
-            style={{ width: `${progress}%` }}
-          />
+          {/* Thin solid progress track along bottom inside edge */}
+          <div className="pointer-events-none absolute inset-x-[1px] bottom-0 h-[3px] rounded-b-[6px] overflow-hidden bg-black/25">
+            <div
+              className={cn("h-full transition-[width] duration-150", style.fillClass)}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
 
-          {/* Label */}
-          {showInlineLabel && (
-            <div className="relative z-10 flex h-full items-center gap-1.5 px-3.5 overflow-hidden pointer-events-none">
-              {range.wasInverted && (
-                <AlertTriangle
-                  className="size-3.5 shrink-0 text-hold-accent"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="truncate text-xs font-semibold text-white leading-normal drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
-                {task.task_title}
-              </span>
-            </div>
-          )}
-
-          {/* Left resize handle */}
+          {/* Left resize grip handle */}
           <button
             type="button"
             aria-label={`Resize start date for ${task.task_title}`}
@@ -238,12 +237,37 @@ export const GanttBar = ({
             onPointerUp={(e) => endDrag(e, false)}
             onPointerCancel={(e) => endDrag(e, true)}
             onKeyDown={(e) => handleResizeKeyDown(e, "start")}
-            className="absolute inset-y-0 left-0 w-2.5 rounded-l-[6px] cursor-ew-resize z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 bg-white/15 hover:bg-white/30 transition-opacity"
+            className={cn(
+              "h-full shrink-0 rounded-l-[6px] cursor-ew-resize z-20 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors",
+              showGrips ? "w-5" : "w-2.5 absolute left-0"
+            )}
           >
-            <span className="h-3.5 w-0.5 rounded-full bg-white/80" />
+            {showGrips && <GripVertical className="size-3.5 shrink-0" />}
           </button>
 
-          {/* Right resize handle */}
+          {/* Bar title + duration */}
+          {showTitle && (
+            <div className="relative z-10 flex flex-1 min-w-0 items-center justify-between gap-2 px-1 pointer-events-none">
+              <span className="inline-flex items-center gap-1 min-w-0">
+                {range.wasInverted && (
+                  <AlertTriangle
+                    className="size-3.5 shrink-0 text-hold-accent"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="truncate text-xs font-semibold text-white leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]">
+                  {task.task_title}
+                </span>
+              </span>
+              {showDuration && (
+                <span className="shrink-0 text-[11px] font-medium text-white/80 tabular-nums leading-none">
+                  {durationDays}d
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Right resize grip handle */}
           <button
             type="button"
             aria-label={`Resize due date for ${task.task_title}`}
@@ -252,21 +276,31 @@ export const GanttBar = ({
             onPointerUp={(e) => endDrag(e, false)}
             onPointerCancel={(e) => endDrag(e, true)}
             onKeyDown={(e) => handleResizeKeyDown(e, "end")}
-            className="absolute inset-y-0 right-0 w-2.5 rounded-r-[6px] cursor-ew-resize z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 bg-white/15 hover:bg-white/30 transition-opacity"
+            className={cn(
+              "h-full shrink-0 rounded-r-[6px] cursor-ew-resize z-20 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors",
+              showGrips ? "w-5" : "w-2.5 absolute right-0"
+            )}
           >
-            <span className="h-3.5 w-0.5 rounded-full bg-white/80" />
+            {showGrips && <GripVertical className="size-3.5 shrink-0" />}
           </button>
 
-          {/* Live drag readout */}
+          {/* Progress % label positioned cleanly to the right of the bar */}
+          {showProgressLabel && progress > 0 && (
+            <span className="pointer-events-none absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 text-[11px] font-medium text-text-secondary tabular-nums whitespace-nowrap leading-none">
+              {progress}%
+            </span>
+          )}
+
+          {/* Live drag readout tooltip */}
           {isDragging && (
-            <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[5px] bg-primary-dark border border-white/20 px-2 py-0.5 text-[11px] font-medium text-text-primary shadow-md pointer-events-none z-40">
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[5px] bg-primary-dark border border-white/20 px-2 py-1 text-[11px] font-medium text-text-primary shadow-md pointer-events-none z-40 leading-none">
               {format(activeStart, "MMM d")} – {format(activeEnd, "MMM d")} ({durationDays}d)
             </div>
           )}
         </div>
       </TooltipTrigger>
 
-      <TooltipContent side="top" sideOffset={6} className="max-w-[260px]">
+      <TooltipContent side="top" sideOffset={8} className="max-w-[270px]">
         <div className="space-y-1 text-left">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold text-white leading-tight">{task.task_title}</p>

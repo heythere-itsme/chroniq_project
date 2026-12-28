@@ -1,9 +1,25 @@
-import React from 'react'
+"use client";
 
-const Board = () => {
+import type { taskType } from "@/index";
+import { TaskBoard } from "@/components/task/TaskBoard";
+import React from "react";
+
+type BoardProps = {
+  tasks: taskType[];
+  isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
+};
+
+const Board = ({ tasks, isLoading, isError, onRetry }: BoardProps) => {
   return (
-    <div className='bg-Secondary/60 min-h-[420px] w-full border border-white/10 rounded-[10px] px-5 py-8 text-text-secondary'>Task Board</div>
-  )
-}
+    <TaskBoard
+      tasks={tasks}
+      isLoading={isLoading}
+      isError={isError}
+      onRetry={onRetry}
+    />
+  );
+};
 
-export default Board
+export default Board;

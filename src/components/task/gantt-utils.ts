@@ -5,21 +5,57 @@ import {
   format,
   isValid,
   startOfDay,
+  startOfMonth,
+  startOfWeek,
 } from "date-fns";
 
 export type GanttZoom = "day" | "week" | "month";
 
+export const GANTT_ROW_HEIGHT = 54;
+export const GANTT_HEADER_HEIGHT = 54;
+export const GANTT_LABEL_COL_WIDTH = 240;
+
 export const ZOOM_OPTIONS: Array<{ value: GanttZoom; label: string; pxPerDay: number }> = [
-  { value: "day", label: "Day", pxPerDay: 44 },
-  { value: "week", label: "Week", pxPerDay: 22 },
-  { value: "month", label: "Month", pxPerDay: 9 },
+  { value: "day", label: "Day", pxPerDay: 46 },
+  { value: "week", label: "Week", pxPerDay: 24 },
+  { value: "month", label: "Month", pxPerDay: 10 },
 ];
 
 export const DAY_PX_BY_ZOOM: Record<GanttZoom, number> = {
-  day: 44,
-  week: 22,
-  month: 9,
+  day: 46,
+  week: 24,
+  month: 10,
 };
+
+export const TASK_STATUS_COLUMNS: Array<{
+  key: taskType["activity_status"];
+  label: string;
+  dotClass: string;
+  accentBorder: string;
+  badgeBg: string;
+}> = [
+  {
+    key: "Not Started",
+    label: "Not Started",
+    dotClass: "bg-alert-accent",
+    accentBorder: "border-alert-accent/50",
+    badgeBg: "bg-alert-accent/15 text-alert-accent",
+  },
+  {
+    key: "In Progress",
+    label: "In Progress",
+    dotClass: "bg-hold-accent",
+    accentBorder: "border-hold-accent/50",
+    badgeBg: "bg-hold-accent/15 text-hold-accent",
+  },
+  {
+    key: "Completed",
+    label: "Completed",
+    dotClass: "bg-Selected",
+    accentBorder: "border-Selected/50",
+    badgeBg: "bg-Selected/15 text-Selected",
+  },
+];
 
 const ISO_DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -41,7 +77,6 @@ export function parseLocalDate(value?: string | Date | null): Date | null {
     return isValid(local) ? startOfDay(local) : null;
   }
 
-  // Handle ISO timestamp prefixes like "2026-12-28T00:00:00Z" safely when midnight UTC or regular dates.
   const parsed = new Date(trimmed);
   return isValid(parsed) ? startOfDay(parsed) : null;
 }
@@ -105,48 +140,48 @@ export function getStatusStyle(task: taskType): {
   fillClass: string;
   dotClass: string;
   borderClass: string;
-  textClass: string;
+  strokeColor: string;
 } {
   if (task.is_completed || task.activity_status === "Completed") {
     return {
       label: "Completed",
-      trackClass: "bg-Selected/25",
-      fillClass: "bg-Selected/70",
+      trackClass: "bg-Selected/20",
+      fillClass: "bg-Selected",
       dotClass: "bg-Selected",
-      borderClass: "border-Selected/80",
-      textClass: "text-white",
+      borderClass: "border-Selected/75",
+      strokeColor: "hsl(138, 61%, 42%)",
     };
   }
 
   if (task.activity_status === "In Progress") {
     return {
       label: "In Progress",
-      trackClass: "bg-hold-accent/20",
-      fillClass: "bg-hold-accent/55",
+      trackClass: "bg-hold-accent/15",
+      fillClass: "bg-hold-accent",
       dotClass: "bg-hold-accent",
-      borderClass: "border-hold-accent/80",
-      textClass: "text-white",
+      borderClass: "border-hold-accent/70",
+      strokeColor: "rgba(254, 231, 92, 0.85)",
     };
   }
 
   if (task.activity_status === "Not Started") {
     return {
       label: "Not Started",
-      trackClass: "bg-alert-accent/20",
-      fillClass: "bg-alert-accent/55",
+      trackClass: "bg-alert-accent/15",
+      fillClass: "bg-alert-accent",
       dotClass: "bg-alert-accent",
-      borderClass: "border-alert-accent/80",
-      textClass: "text-white",
+      borderClass: "border-alert-accent/70",
+      strokeColor: "rgba(237, 66, 69, 0.85)",
     };
   }
 
   return {
     label: task.activity_status || "Scheduled",
-    trackClass: "bg-block-accent/20",
-    fillClass: "bg-block-accent/55",
+    trackClass: "bg-block-accent/15",
+    fillClass: "bg-block-accent",
     dotClass: "bg-block-accent",
     borderClass: "border-block-accent/70",
-    textClass: "text-white",
+    strokeColor: "rgba(153, 170, 181, 0.85)",
   };
 }
 
@@ -166,12 +201,106 @@ export function computeTimelineWindow(
     if (paddedEnd > maxDate) maxDate = paddedEnd;
   }
 
-  // Cap extreme windows (~3 years) to keep DOM rendering snappy.
   const maxSpan = 1095;
   const totalDays = Math.min(maxSpan, differenceInCalendarDays(maxDate, minDate) + 1);
   const clampedEnd = addDays(minDate, totalDays - 1);
 
   return { windowStart: minDate, windowEnd: clampedEnd, totalDays };
+}
+
+export type HeaderGroup = {
+  label: string;
+  startIdx: number;
+  span: number;
+  key: string;
+};
+
+export type SubTick = {
+  key: string;
+  leftPx: number;
+  widthPx: number;
+  label: string;
+  subLabel?: string;
+  isWeekend: boolean;
+  isToday: boolean;
+};
+
+export function buildTimelineHeaders(
+  days: Date[],
+  zoom: GanttZoom,
+  pxPerDay: number,
+  today: Date
+): { headerGroups: HeaderGroup[]; subTicks: SubTick[] } {
+  const headerGroups: HeaderGroup[] = [];
+
+  if (zoom === "month") {
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      const key = String(d.getFullYear());
+      const last = headerGroups[headerGroups.length - 1];
+      if (last && last.key === key) last.span += 1;
+      else headerGroups.push({ label: key, startIdx: i, span: 1, key });
+    }
+  } else {
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      const last = headerGroups[headerGroups.length - 1];
+      if (last && last.key === key) last.span += 1;
+      else headerGroups.push({ label: format(d, "MMMM yyyy"), startIdx: i, span: 1, key });
+    }
+  }
+
+  const subTicks: SubTick[] = [];
+  if (zoom === "day") {
+    for (let idx = 0; idx < days.length; idx++) {
+      const d = days[idx];
+      const dow = d.getDay();
+      subTicks.push({
+        key: d.toISOString(),
+        leftPx: idx * pxPerDay,
+        widthPx: pxPerDay,
+        label: format(d, "d"),
+        subLabel: format(d, "EEEEE"),
+        isWeekend: dow === 0 || dow === 6,
+        isToday: differenceInCalendarDays(d, today) === 0,
+      });
+    }
+  } else if (zoom === "week") {
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (i === 0 || d.getTime() === startOfWeek(d, { weekStartsOn: 1 }).getTime()) {
+        const endIdx = Math.min(days.length, i + (7 - ((d.getDay() + 6) % 7)));
+        subTicks.push({
+          key: `w-${i}`,
+          leftPx: i * pxPerDay,
+          widthPx: (endIdx - i) * pxPerDay,
+          label: `Wk ${format(d, "w")} · ${format(d, "MMM d")}`,
+          isWeekend: false,
+          isToday: false,
+        });
+      }
+    }
+  } else {
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (i === 0 || d.getTime() === startOfMonth(d).getTime()) {
+        let j = i + 1;
+        while (j < days.length && days[j].getMonth() === d.getMonth()) j++;
+        subTicks.push({
+          key: `m-${d.getFullYear()}-${d.getMonth()}`,
+          leftPx: i * pxPerDay,
+          widthPx: (j - i) * pxPerDay,
+          label: format(d, "MMM"),
+          isWeekend: false,
+          isToday: false,
+        });
+        i = j - 1;
+      }
+    }
+  }
+
+  return { headerGroups, subTicks };
 }
 
 export function formatRangeLabel(start: Date, end: Date): string {
@@ -182,4 +311,103 @@ export function formatRangeLabel(start: Date, end: Date): string {
   return sameYear
     ? `${format(start, "MMM d")} – ${format(end, "MMM d, yyyy")}`
     : `${format(start, "MMM d, yyyy")} – ${format(end, "MMM d, yyyy")}`;
+}
+
+export function getShortRangeLabel(start: Date, end: Date): string {
+  if (differenceInCalendarDays(end, start) === 0) {
+    return format(start, "MMM d");
+  }
+  return `${format(start, "MMM d")} – ${format(end, "MMM d")}`;
+}
+
+export function getUserInitials(name?: string | null): string {
+  if (!name) return "?";
+  return (
+    name
+      .trim()
+      .split(/[\s._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "?"
+  );
+}
+
+export type DependencyConnector = {
+  key: string;
+  path: string;
+  color: string;
+};
+
+/**
+ * Computes curved finish-to-start SVG bezier paths between scheduled tasks only when
+ * explicit `dependencies` references exist in the task data.
+ */
+export function buildDependencyConnectors(
+  items: Array<{ task: taskType; range: NormalizedTaskRange; rowIndex: number }>,
+  windowStart: Date,
+  pxPerDay: number,
+  rowHeight: number = GANTT_ROW_HEIGHT,
+  previewRanges?: Record<string, { start: Date; end: Date }>
+): DependencyConnector[] {
+  const byId = new Map<string, { range: NormalizedTaskRange; rowIndex: number; task: taskType }>();
+  for (const item of items) {
+    byId.set(item.task.id, item);
+  }
+
+  const connectors: DependencyConnector[] = [];
+
+  for (const succ of items) {
+    const deps = succ.task.dependencies;
+    if (!Array.isArray(deps) || deps.length === 0) continue;
+
+    const succOverride = previewRanges?.[succ.task.id];
+    const succStart = succOverride?.start ?? succ.range.start;
+    const x2 = differenceInCalendarDays(succStart, windowStart) * pxPerDay;
+    const y2 = succ.rowIndex * rowHeight + rowHeight / 2;
+
+    for (const predId of deps) {
+      const pred = byId.get(predId);
+      if (!pred || pred.task.id === succ.task.id) continue;
+
+      const predOverride = previewRanges?.[pred.task.id];
+      const predStart = predOverride?.start ?? pred.range.start;
+      const predEnd = predOverride?.end ?? pred.range.end;
+      const predDays = differenceInCalendarDays(predEnd, predStart) + 1;
+      const predWidth = Math.max(20, predDays * pxPerDay);
+      const x1 = differenceInCalendarDays(predStart, windowStart) * pxPerDay + predWidth;
+      const y1 = pred.rowIndex * rowHeight + rowHeight / 2;
+
+      const curveOffset = Math.max(16, Math.min(40, Math.abs(x2 - x1) * 0.45));
+      const d =
+        x2 >= x1 + 8
+          ? `M ${x1} ${y1} C ${x1 + curveOffset} ${y1}, ${x2 - curveOffset} ${y2}, ${x2 - 2} ${y2}`
+          : `M ${x1} ${y1} C ${x1 + 20} ${y1}, ${x1 + 20} ${(y1 + y2) / 2}, ${(x1 + x2) / 2} ${(y1 + y2) / 2} S ${x2 - 20} ${y2}, ${x2 - 2} ${y2}`;
+
+      connectors.push({
+        key: `${pred.task.id}->${succ.task.id}`,
+        path: d,
+        color: getStatusStyle(pred.task).strokeColor,
+      });
+    }
+  }
+
+  return connectors;
+}
+
+export function getNormalizedStatus(task: taskType): taskType["activity_status"] {
+  if (task.is_completed || task.activity_status === "Completed") return "Completed";
+  if (task.activity_status === "In Progress") return "In Progress";
+  return "Not Started";
+}
+
+export function isValidImageUrl(value?: string | null): boolean {
+  if (!value) return false;
+  if (value.startsWith("/")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
