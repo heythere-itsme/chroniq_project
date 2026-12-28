@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" fill="none" role="img" aria-label="ChroniQ — Calm dark-mode productivity workspace">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f1110"/>
+      <stop offset="55%" stop-color="#131715"/>
+      <stop offset="100%" stop-color="#0f1110"/>
+    </linearGradient>
+    <pattern id="dots" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#eef0ef" fill-opacity="0.06"/>
+    </pattern>
+    <radialGradient id="maskGrad" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="dotFade">
+      <rect x="0" y="0" width="1200" height="320" fill="url(#maskGrad)"/>
+    </mask>
+    <linearGradient id="sageGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5da87a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5da87a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer matte canvas -->
+  <rect x="1" y="1" width="1198" height="318" rx="18" fill="url(#bg)" stroke="#272e2b" stroke-width="1.5"/>
+
+  <!-- Subtle faded micro-pixel dot matrix -->
+  <rect x="2" y="2" width="1196" height="316" rx="17" fill="url(#dots)" mask="url(#dotFade)"/>
+
+  <!-- Restrained ambient top-left sage tint -->
+  <ellipse cx="220" cy="140" rx="220" ry="150" fill="url(#sageGlow)"/>
+
+  <!-- Minimal floating workspace card motif (right side) -->
+  <g opacity="0.92">
+    <rect x="820" y="68" width="298" height="184" rx="12" fill="#161918" stroke="#282f2c" stroke-width="1.25"/>
+    <!-- Card top hairline header -->
+    <line x1="820" y1="102" x2="1118" y2="102" stroke="#232926" stroke-width="1"/>
+    <circle cx="840" cy="85" r="3.5" fill="#5da87a"/>
+    <rect x="854" y="81.5" width="70" height="7" rx="3.5" fill="#2e3532"/>
+    <rect x="1064" y="79" width="38" height="12" rx="6" fill="#5da87a" fill-opacity="0.16" stroke="#5da87a" stroke-opacity="0.45" stroke-width="1"/>
+
+    <!-- Vertical Today guide inside mini timeline -->
+    <line x1="956" y1="102" x2="956" y2="252" stroke="#5da87a" stroke-opacity="0.65" stroke-width="1.25" stroke-dasharray="3 3"/>
+
+    <!-- Minimal Gantt bars -->
+    <rect x="844" y="122" width="132" height="18" rx="5" fill="#5da87a" fill-opacity="0.22" stroke="#5da87a" stroke-opacity="0.65" stroke-width="1"/>
+    <rect x="844" y="137" width="96" height="3" rx="1.5" fill="#5da87a"/>
+
+    <rect x="890" y="156" width="150" height="18" rx="5" fill="#d2a256" fill-opacity="0.18" stroke="#d2a256" stroke-opacity="0.6" stroke-width="1"/>
+    <rect x="890" y="171" width="74" height="3" rx="1.5" fill="#d2a256"/>
+
+    <rect x="942" y="190" width="128" height="18" rx="5" fill="#6e9cc4" fill-opacity="0.18" stroke="#6e9cc4" stroke-opacity="0.6" stroke-width="1"/>
+    <rect x="942" y="205" width="52" height="3" rx="1.5" fill="#6e9cc4"/>
+
+    <!-- Subtle connecting curve -->
+    <path d="M 976 131 C 992 131, 874 165, 890 165" stroke="#8e9794" stroke-opacity="0.32" stroke-width="1.1" fill="none"/>
+
+    <!-- Small status row dots -->
+    <rect x="844" y="226" width="6" height="6" rx="1.5" fill="#5da87a"/>
+    <rect x="858" y="226.5" width="46" height="5" rx="2.5" fill="#2c3330"/>
+    <rect x="920" y="226" width="6" height="6" rx="1.5" fill="#d2a256"/>
+    <rect x="934" y="226.5" width="38" height="5" rx="2.5" fill="#2c3330"/>
+    <rect x="992" y="226" width="6" height="6" rx="1.5" fill="#c96f6b"/>
+    <rect x="1006" y="226.5" width="44" height="5" rx="2.5" fill="#2c3330"/>
+  </g>
+
+  <!-- Minimal beveled voxel desk-buddy mascot mark -->
+  <g transform="translate(88, 92)">
+    <!-- Soft contact shadow -->
+    <ellipse cx="64" cy="136" rx="40" ry="7" fill="#000000" fill-opacity="0.38"/>
+    <!-- Antenna pixel pip -->
+    <rect x="57" y="4" width="14" height="12" rx="3" fill="#5da87a"/>
+    <!-- Side depth plane -->
+    <rect x="24" y="22" width="90" height="92" rx="20" fill="#131715" stroke="#262d2a" stroke-width="1.2"/>
+    <!-- Front matte shell -->
+    <rect x="16" y="18" width="90" height="92" rx="20" fill="#1d2220" stroke="#363e3a" stroke-width="1.5"/>
+    <!-- Top highlight bevel -->
+    <line x1="34" y1="20" x2="88" y2="20" stroke="#eef0ef" stroke-opacity="0.14" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Recessed glass visor -->
+    <rect x="29" y="37" width="64" height="44" rx="10" fill="#0b0d0c" stroke="#2a312e" stroke-width="1"/>
+    <!-- Crisp pixel-LED face matrix -->
+    <rect x="40" y="49" width="10" height="10" rx="1.5" fill="#5da87a"/>
+    <rect x="72" y="49" width="10" height="10" rx="1.5" fill="#5da87a"/>
+    <rect x="54" y="65" width="14" height="5" rx="1" fill="#5da87a" fill-opacity="0.9"/>
+    <!-- Corner pixel pip -->
+    <rect x="85" y="92" width="6" height="6" rx="1" fill="#5da87a" fill-opacity="0.85"/>
+    <!-- Subtle spark pixels -->
+    <rect x="114" y="14" width="6" height="6" rx="1" fill="#5da87a" fill-opacity="0.65"/>
+    <rect x="4" y="28" width="5" height="5" rx="1" fill="#6e9cc4" fill-opacity="0.5"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <g transform="translate(244, 118)">
+    <!-- Subtle pill badge -->
+    <rect x="0" y="-12" width="126" height="24" rx="12" fill="#5da87a" fill-opacity="0.12" stroke="#5da87a" stroke-opacity="0.38" stroke-width="1"/>
+    <rect x="11" y="-3" width="6" height="6" rx="1.5" fill="#5da87a"/>
+    <text x="24" y="4" fill="#a8c9b4" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.4">VERSION 2 BETA</text>
+
+    <text x="0" y="66" fill="#eef0ef" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.2">ChroniQ</text>
+    <text x="0" y="98" fill="#949c98" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="400">Calm dark-mode workspace for tasks, Gantt timelines, notes, focus timers &amp; chat.</text>
+  </g>
+</svg>
