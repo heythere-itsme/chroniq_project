@@ -13,6 +13,7 @@ import { LogInSchema } from "@/lib/utils/FormSchemas";
 import { isLocalDevMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/client";
 import { Eye, EyeOff, LogIn } from "lucide-react";
+import { useMascot } from "@/lib/utils/mascotStore";
 
 const devMode = isLocalDevMode();
 
@@ -25,8 +26,14 @@ const activeLoginSchema = devMode
 
 const LogInFrom = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const { emit, setMood, setLookTarget } = useMascot();
 
-  const togglePassword = () => setShowPassword((prev) => !prev);
+  const togglePassword = () =>
+    setShowPassword((prev) => {
+      const next = !prev;
+      emit(next ? "login:peek" : "login:password", { force: true });
+      return next;
+    });
   const router = useRouter();
 
   const form = useForm<z.infer<typeof activeLoginSchema>>({
@@ -38,6 +45,7 @@ const LogInFrom = () => {
   });
 
   const onSubmit = async (data: z.infer<typeof activeLoginSchema>) => {
+    setMood("thinking");
     const supabase = createClient();
     await HandleLogInSubmit({ data, supabase, router });
   };
@@ -55,12 +63,27 @@ const LogInFrom = () => {
           form={form}
           name="user_email"
           placeholder={devMode ? "Email Address (or admin)" : "Email Address"}
+          onFocusField={() => {
+            setMood("curious");
+            setLookTarget({ x: 0.7, y: 0 });
+          }}
+          onBlurField={() => {
+            setLookTarget(null);
+            setMood("idle");
+          }}
         />
         <FormInput
           form={form}
           name="user_password"
           placeholder="Password"
           type={showPassword ? "text" : "password"}
+          onFocusField={() => {
+            setLookTarget(null);
+            emit(showPassword ? "login:peek" : "login:password", { force: true });
+          }}
+          onBlurField={() => {
+            setMood("idle");
+          }}
           rightAdornment={
             <button
               type="button"

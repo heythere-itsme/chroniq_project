@@ -7,7 +7,6 @@ import { updateTaskDates, updateTaskStatus } from "@/lib/utils/TasknMeet";
 import { useQueryClient } from "@tanstack/react-query";
 import { addDays, differenceInCalendarDays, startOfDay } from "date-fns";
 import {
-  AlertCircle,
   CalendarDays,
   ChevronDown,
   ChevronRight,
@@ -15,15 +14,18 @@ import {
   Crosshair,
   GanttChart,
   Plus,
-  RefreshCw,
   Search,
   X,
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { InlineErrorState } from "../ui/async-state";
 import { Button } from "../ui/button";
-import { Skeleton } from "../ui/skeleton";
 import { GanttBar } from "./GanttBar";
+import {
+  TaskBoardColumnsSkeleton,
+  TaskBoardGanttSkeleton,
+} from "./TaskSkeletons";
 import {
   buildTimelineHeaders,
   computeTimelineWindow,
@@ -41,6 +43,7 @@ import {
   TASK_STATUS_COLUMNS,
 } from "./gantt-utils";
 import { TaskAssigneeAvatar } from "./TaskAvatar";
+import { emitMascot } from "@/lib/utils/mascotStore";
 
 type BoardMode = "columns" | "gantt";
 type PriorityFilter = "All" | "High" | "Low";
@@ -49,6 +52,7 @@ type TaskBoardProps = {
   tasks: taskType[];
   isLoading?: boolean;
   isError?: boolean;
+  errorMessage?: string;
   onRetry?: () => void;
 };
 
@@ -56,6 +60,7 @@ export const TaskBoard = ({
   tasks,
   isLoading = false,
   isError = false,
+  errorMessage,
   onRetry,
 }: TaskBoardProps) => {
   const { openSheet } = useSheetStore();
@@ -147,10 +152,12 @@ export const TaskBoard = ({
 
       if (!res.ok) {
         if (previousTasks) queryClient.setQueryData(["tasks"], previousTasks);
+        emitMascot("api:error");
         toast.error(`Failed to move task: ${res.error ?? "Unknown error"}`);
         return;
       }
 
+      emitMascot("board:move", { status: targetStatus });
       toast.success(`Moved "${task.task_title}" to ${targetStatus}`);
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
@@ -184,10 +191,22 @@ export const TaskBoard = ({
 
       if (!res.ok) {
         if (previousTasks) queryClient.setQueryData(["tasks"], previousTasks);
+        emitMascot("api:error");
         toast.error(`Failed to update dates: ${res.error ?? "Unknown error"}`);
         return;
       }
 
+      const prevRange = normalizeTaskRange(task);
+      const nextDays =
+        differenceInCalendarDays(
+          nextEnd >= nextStart ? nextEnd : nextStart,
+          nextStart <= nextEnd ? nextStart : nextEnd
+        ) + 1;
+      if (prevRange && prevRange.durationDays !== nextDays) {
+        emitMascot("gantt:resize", { days: nextDays });
+      } else {
+        emitMascot("gantt:reschedule");
+      }
       toast.success(`Updated "${task.task_title}" (${startIso} → ${endIso})`);
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
@@ -252,56 +271,9 @@ export const TaskBoard = ({
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="pt-3 space-y-4" aria-busy="true" aria-label="Loading task board">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Skeleton className="h-7 w-36" />
-          <Skeleton className="h-9 w-80 max-w-full" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-64 w-full rounded-[12px]" />
-          <Skeleton className="h-64 w-full rounded-[12px]" />
-          <Skeleton className="h-64 w-full rounded-[12px]" />
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="pt-3">
-        <div
-          role="alert"
-          className="rounded-[12px] border border-alert-accent/40 bg-alert-accent/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="size-5 text-alert-accent shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-semibold text-white">Unable to load task board</h4>
-              <p className="text-sm text-text-secondary">
-                Check your connection or Supabase configuration and try again.
-              </p>
-            </div>
-          </div>
-          {onRetry && (
-            <Button
-              type="button"
-              onClick={onRetry}
-              className="bg-Secondary hover:bg-primary-light border border-white/15 cursor-pointer shrink-0"
-            >
-              <RefreshCw className="size-4 shrink-0" />
-              Retry
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="pt-3 space-y-4 min-w-0">
-      {/* Board Header */}
+      {/* Board Header (always mounted immediately) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold leading-none">Task Board</h3>
 
@@ -389,9 +361,21 @@ export const TaskBoard = ({
         </div>
       </div>
 
-      {/* Mode 1: Columns Status Board */}
-      {mode === "columns" && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-w-0 items-start">
+      {/* Body: Error / Skeleton / Columns / Gantt Board */}
+      {isError ? (
+        <InlineErrorState
+          title="Unable to load task board"
+          message={errorMessage}
+          onRetry={onRetry}
+        />
+      ) : isLoading ? (
+        mode === "columns" ? (
+          <TaskBoardColumnsSkeleton />
+        ) : (
+          <TaskBoardGanttSkeleton />
+        )
+      ) : mode === "columns" ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-w-0 items-start animate-fade-in-fast">
           {TASK_STATUS_COLUMNS.map((col) => {
             const colTasks = tasksByStatus[col.key];
             const isOver = dropTargetStatus === col.key;
@@ -544,11 +528,8 @@ export const TaskBoard = ({
             );
           })}
         </div>
-      )}
-
-      {/* Mode 2: Gantt Board Swimlane View (reuses shared Gantt utilities & single scrollbar) */}
-      {mode === "gantt" && (
-        <div className="space-y-3 min-w-0">
+      ) : (
+        <div className="space-y-3 min-w-0 animate-fade-in-fast">
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"

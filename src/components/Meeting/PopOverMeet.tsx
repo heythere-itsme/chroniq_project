@@ -224,22 +224,22 @@ const PopOverMeet = ({ Meet }: { Meet?: meetingType }) => {
                             <SelectItem value="High">
                               <Tags
                                 name="High"
-                                color="rgba(42,172,82,.3)"
-                                dotcolor="hsl(120, 60%, 50%)"
+                                color="rgba(93, 168, 122, 0.18)"
+                                dotcolor="#5da87a"
                               />
                             </SelectItem>
                             <SelectItem value="Medium">
                               <Tags
                                 name="Medium"
-                                color="rgba(100,149,237,.3)" // You can change this if you want a different visual
-                                dotcolor="hsl(220, 60%, 60%)"
+                                color="rgba(149, 135, 201, 0.18)"
+                                dotcolor="#9587c9"
                               />
                             </SelectItem>
                             <SelectItem value="Low">
                               <Tags
                                 name="Low"
-                                color="rgba(254,231,92,.3)"
-                                dotcolor="hsl(60, 60%, 50%)"
+                                color="rgba(210, 162, 86, 0.18)"
+                                dotcolor="#d2a256"
                               />
                             </SelectItem>
                           </SelectGroup>

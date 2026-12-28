@@ -32,6 +32,7 @@ import { handleDelete, HandleTasksSubmit } from "@/lib/utils/TasknMeet";
 import type { taskType } from "@/index";
 import { differenceInCalendarDays, isAfter } from "date-fns";
 import { SubTaskForm } from "./SubTaskForm";
+import { emitMascot } from "@/lib/utils/mascotStore";
 
 export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
 
@@ -106,6 +107,13 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
     const result = await HandleTasksSubmit({ data, subTasks, task });
     if (result) {
       setSubTasks([]); // clear local state
+      if (task?.id) {
+        if (!task.is_completed && data.is_completed) {
+          emitMascot("task:complete");
+        }
+      } else {
+        emitMascot("task:create");
+      }
       toast.success(
         task?.id ? "Task updated successfully!" : "Task created successfully!"
       );
@@ -226,22 +234,22 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                             <SelectItem value="Not Started">
                               <Tags
                                 name="Not Started"
-                                color="rgba(238, 99, 82, .3)"
-                                dotcolor="hsl(0, 60%, 50%)"
+                                color="rgba(201, 111, 107, 0.16)"
+                                dotcolor="#c96f6b"
                               />
                             </SelectItem>
                             <SelectItem value="In Progress">
                               <Tags
                                 name="In Progress"
-                                color="rgba(254, 231, 92, .3)"
-                                dotcolor="hsl(60, 60%, 50%)"
+                                color="rgba(110, 156, 196, 0.16)"
+                                dotcolor="#6e9cc4"
                               />
                             </SelectItem>
                             <SelectItem value="Completed">
                               <Tags
                                 name="Completed"
-                                color="rgba(123, 239, 178, .3)"
-                                dotcolor="hsl(120, 60%, 50%)"
+                                color="rgba(93, 168, 122, 0.18)"
+                                dotcolor="#5da87a"
                               />
                             </SelectItem>
                           </SelectGroup>
@@ -279,15 +287,15 @@ export const AddTaskPopOver = ({ task }: { task?: taskType }) => {
                             <SelectItem value="High">
                               <Tags
                                 name="High"
-                                color="rgba(42,172,82,.3)"
-                                dotcolor="hsl(120, 60%, 50%)"
+                                color="rgba(93, 168, 122, 0.18)"
+                                dotcolor="#5da87a"
                               />
                             </SelectItem>
                             <SelectItem value="Low">
                               <Tags
                                 name="Low"
-                                color="rgba(254,231,92,.3)"
-                                dotcolor="hsl(60, 60%, 50%)"
+                                color="rgba(210, 162, 86, 0.18)"
+                                dotcolor="#d2a256"
                               />
                             </SelectItem>
                           </SelectGroup>

@@ -7,6 +7,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useData } from "@/lib/(fetchings)/fetchClient";
+import { InlineErrorState, LoadingRegion } from "@/components/ui/async-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
@@ -14,7 +16,13 @@ import React, { useEffect, useState } from "react";
 const DayPlan = () => {
 
   const [totalHours, setTotalHours] = useState("0");
-  const { data: timerData = [] } = useData({ table: "timer", date: "total" });
+  const {
+    data: timerData = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useData({ table: "timer", date: "total" });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,7 +61,26 @@ const DayPlan = () => {
 
       {/* Content */}
       <div>
-        <Segment TimerData={timerData} />
+        {isLoading ? (
+          <LoadingRegion label="Loading timers..." className="flex flex-col lg:flex-row gap-6 lg:gap-12 items-start">
+            <Skeleton width={260} height={310} rounded="card" />
+            <div className="w-full max-w-lg space-y-2.5">
+              <Skeleton height={44} width="100%" rounded="card" />
+              <Skeleton height={44} width="100%" rounded="card" />
+              <Skeleton height={44} width="100%" rounded="card" />
+            </div>
+          </LoadingRegion>
+        ) : isError ? (
+          <InlineErrorState
+            title="Unable to load timers"
+            message={error instanceof Error ? error.message : undefined}
+            onRetry={() => refetch()}
+          />
+        ) : (
+          <div className="animate-fade-in-fast">
+            <Segment TimerData={timerData} />
+          </div>
+        )}
       </div>
     </div>
   );

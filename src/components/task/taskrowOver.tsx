@@ -27,24 +27,24 @@ const getStatusTag = (task : taskType) => {
       return (
         <Tags
           name="Not Started"
-          color="rgba(238, 99, 82, .3)"
-          dotcolor="hsl(0, 60%, 50%)"
+          color="rgba(201, 111, 107, 0.16)"
+          dotcolor="#c96f6b"
         />
       );
     case "In Progress":
       return (
         <Tags
           name="In Progress"
-          color="rgba(254, 231, 92, .3)"
-          dotcolor="hsl(60, 60%, 50%)"
+          color="rgba(110, 156, 196, 0.16)"
+          dotcolor="#6e9cc4"
         />
       );
     case "Completed":
       return (
         <Tags
           name="Completed"
-          color="rgba(123, 239, 178, .3)"
-          dotcolor="hsl(120, 60%, 50%)"
+          color="rgba(93, 168, 122, 0.18)"
+          dotcolor="#5da87a"
         />
       );
     default:
@@ -92,14 +92,14 @@ export const TaskRowOverview = ({ data }: { data: taskType }) => {
             {data.task_priority == "High" ? (
               <Tags
                 name="High"
-                color="rgba(42,172,82,.3)"
-                dotcolor="hsl(120, 60%, 50%)"
+                color="rgba(93, 168, 122, 0.18)"
+                dotcolor="#5da87a"
               />
             ) : (
               <Tags
                 name="Low"
-                color="rgba(254,231,92,.3)"
-                dotcolor="hsl(60, 60%, 50%)"
+                color="rgba(210, 162, 86, 0.18)"
+                dotcolor="#d2a256"
               />
             )}
           </div>
@@ -148,14 +148,14 @@ export const TaskRowList = ({ data }: { data: taskType }) => {
           {data.task_priority == "High" ? (
             <Tags
               name="High"
-              color="rgba(42,172,82,.3)"
-              dotcolor="hsl(120, 60%, 50%)"
+              color="rgba(93, 168, 122, 0.18)"
+              dotcolor="#5da87a"
             />
           ) : (
             <Tags
               name="Low"
-              color="rgba(254,231,92,.3)"
-              dotcolor="hsl(60, 60%, 50%)"
+              color="rgba(210, 162, 86, 0.18)"
+              dotcolor="#d2a256"
             />
           )}
           {getStatusTag(data)}
@@ -240,14 +240,14 @@ export const TaskRowComp = ({ data }: { data: taskType }) => {
           {data.task_priority == "High" ? (
             <Tags
               name="High"
-              color="rgba(42,172,82,.3)"
-              dotcolor="hsl(120, 60%, 50%)"
+              color="rgba(93, 168, 122, 0.18)"
+              dotcolor="#5da87a"
             />
           ) : (
             <Tags
               name="Low"
-              color="rgba(254,231,92,.3)"
-              dotcolor="hsl(60, 60%, 50%)"
+              color="rgba(210, 162, 86, 0.18)"
+              dotcolor="#d2a256"
             />
           )}
         </div>

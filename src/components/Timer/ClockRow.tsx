@@ -1,8 +1,8 @@
 "use client";
-import { rotationAnimation } from "@/lib/utils/gsapAnimation";
+import { cn } from "@/lib/utils";
 import { useTimerStore } from "@/lib/utils/timerStore";
 import { CircleX, RefreshCcwDot, Shuffle } from "lucide-react";
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { formatSeconds, timeToSeconds } from "./Segment";
 import { handleTimerDelete, handleUsedSeconds } from "@/lib/utils/TasknMeet";
 import { LiveElapsed } from "@/lib/utils/LiveTimer";
@@ -21,9 +21,9 @@ export const ClockDayRow = ({
 }) => {
   const query = useQueryClient()
   const { setCurrentTimer, timers, currentTimer, setTimer } = useTimerStore();
-  const roundRef = useRef(null);
 
   const isActive = currentTimer === name;
+  const isRunning = isActive && Boolean(timers[name]?.isRunning);
   const usedSeconds = LiveElapsed({ timers, currentTimer, name });
 
   const handleClick = () => {
@@ -44,16 +44,17 @@ export const ClockDayRow = ({
     setCurrentTimer(name, timeToSeconds(total), timeToSeconds(used), id);
   };
 
-  useEffect(() => {
-    rotationAnimation(roundRef, isActive && Boolean(timers[name]?.isRunning));
-  }, [isActive, timers, name]);
-
   return (
     <div className="flex items-center gap-5">
       {isActive ? (
-        <RefreshCcwDot className="h-7 w-7" ref={roundRef} />
+        <RefreshCcwDot
+          className={cn(
+            "h-7 w-7 shrink-0 text-Selected transition-colors duration-200",
+            isRunning && "animate-spin [animation-duration:8s]"
+          )}
+        />
       ) : (
-        <Shuffle className="h-7 w-7" onClick={handleClick} />
+        <Shuffle className="h-7 w-7 shrink-0 cursor-pointer text-text-secondary hover:text-text-primary transition-colors duration-150" onClick={handleClick} />
       )}
 
       <div className="flex items-center bg-Secondary border border-white/10 w-full max-w-[420px] min-w-0 py-2 px-3 rounded-[10px] gap-4">

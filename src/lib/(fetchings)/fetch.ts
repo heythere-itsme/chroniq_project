@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import {
   DEV_SESSION_COOKIE,
@@ -6,8 +7,10 @@ import {
 } from "@/lib/supabase/config";
 import { createServer } from "@/lib/supabase/server";
 
-
-export const getUserDetails = async () => {
+/**
+ * Deduplicates user profile fetches across all Server Components within one request.
+ */
+export const getUserDetails = cache(async () => {
   if (isLocalDevMode()) {
     const cookieStore = await cookies();
     if (cookieStore.get(DEV_SESSION_COOKIE)?.value === "1") {
@@ -39,4 +42,4 @@ export const getUserDetails = async () => {
   }
 
   return userData;
-};
+});

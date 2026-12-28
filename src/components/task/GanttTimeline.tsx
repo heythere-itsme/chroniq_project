@@ -7,22 +7,22 @@ import { updateTaskDates } from "@/lib/utils/TasknMeet";
 import { useQueryClient } from "@tanstack/react-query";
 import { addDays, differenceInCalendarDays, startOfDay } from "date-fns";
 import {
-  AlertCircle,
   CalendarPlus,
-  CalendarRange,
   ChevronDown,
   ChevronRight,
   Crosshair,
   Plus,
-  RefreshCw,
   Search,
   X,
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { InlineErrorState } from "../ui/async-state";
 import { Button } from "../ui/button";
-import { Skeleton } from "../ui/skeleton";
+import { SpotIllustration } from "../ui/SpotIllustration";
+import { emitMascot } from "@/lib/utils/mascotStore";
 import { GanttBar } from "./GanttBar";
+import { GanttTimelineSkeletonFrame } from "./TaskSkeletons";
 import {
   buildDependencyConnectors,
   buildTimelineHeaders,
@@ -44,6 +44,7 @@ type GanttTimelineProps = {
   tasks: taskType[];
   isLoading?: boolean;
   isError?: boolean;
+  errorMessage?: string;
   onRetry?: () => void;
 };
 
@@ -56,6 +57,7 @@ export const GanttTimeline = ({
   tasks,
   isLoading = false,
   isError = false,
+  errorMessage,
   onRetry,
 }: GanttTimelineProps) => {
   const { openSheet } = useSheetStore();
@@ -226,10 +228,22 @@ export const GanttTimeline = ({
 
       if (!result.ok) {
         if (previousTasks) queryClient.setQueryData(["tasks"], previousTasks);
+        emitMascot("api:error");
         toast.error(`Failed to update dates: ${result.error ?? "Unknown error"}`);
         return;
       }
 
+      const prevRange = normalizeTaskRange(task);
+      const nextDays =
+        differenceInCalendarDays(
+          nextEnd >= nextStart ? nextEnd : nextStart,
+          nextStart <= nextEnd ? nextStart : nextEnd
+        ) + 1;
+      if (prevRange && prevRange.durationDays !== nextDays) {
+        emitMascot("gantt:resize", { days: nextDays });
+      } else {
+        emitMascot("gantt:reschedule");
+      }
       toast.success(`Updated "${task.task_title}" (${startIso} → ${endIso})`);
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
     },
@@ -240,83 +254,17 @@ export const GanttTimeline = ({
     commitDates(task, today, addDays(today, 2));
   };
 
-  if (isLoading) {
-    return (
-      <div className="pt-3 space-y-3" aria-busy="true" aria-label="Loading timeline">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Skeleton className="h-7 w-32" />
-          <Skeleton className="h-9 w-80 max-w-full" />
-        </div>
-        <div className="rounded-[12px] border border-white/10 bg-Secondary p-4 space-y-3">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-5/6" />
-          <Skeleton className="h-11 w-2/3" />
-          <Skeleton className="h-11 w-4/5" />
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="pt-3">
-        <div
-          role="alert"
-          className="rounded-[12px] border border-alert-accent/40 bg-alert-accent/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle className="size-5 text-alert-accent shrink-0 mt-0.5" />
-            <div>
-              <h4 className="font-semibold text-white">Unable to load task timeline</h4>
-              <p className="text-sm text-text-secondary">
-                Check your connection or Supabase configuration and try again.
-              </p>
-            </div>
-          </div>
-          {onRetry && (
-            <Button
-              type="button"
-              onClick={onRetry}
-              className="bg-Secondary hover:bg-primary-light border border-white/15 cursor-pointer shrink-0"
-            >
-              <RefreshCw className="size-4 shrink-0" />
-              Retry
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (activeCount === 0) {
-    return (
-      <div className="pt-3">
-        <div className="rounded-[12px] border border-dashed border-white/15 bg-Secondary/60 px-6 py-16 text-center space-y-3">
-          <CalendarRange className="size-10 mx-auto text-text-secondary" />
-          <h3 className="font-semibold">No tasks on your timeline yet</h3>
-          <p className="text-sm text-text-secondary max-w-md mx-auto">
-            Create a task with a start and due date to plan schedules, drag bars to shift
-            dates, and resize durations.
-          </p>
-          <Button
-            type="button"
-            onClick={() => openSheet("task")}
-            className="bg-Selected text-black hover:bg-Selected/90 font-semibold cursor-pointer inline-flex items-center gap-1.5"
-          >
-            <Plus className="size-4 shrink-0" stroke="#000" />
-            Add Task
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!isLoading && !isError && searchQuery.trim() && scheduled.length === 0 && unscheduled.length === 0) {
+      emitMascot("search:empty");
+    }
+  }, [isLoading, isError, searchQuery, scheduled.length, unscheduled.length]);
 
   const bodyMinHeight = Math.max(scheduled.length * GANTT_ROW_HEIGHT, GANTT_ROW_HEIGHT * 3);
 
   return (
     <div className="pt-3 space-y-4 min-w-0">
-      {/* Header Toolbar */}
+      {/* Header Toolbar (always mounted immediately) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold leading-none">Timeline</h3>
 
@@ -326,8 +274,9 @@ export const GanttTimeline = ({
             type="button"
             variant="outline"
             size="sm"
+            disabled={isLoading || isError}
             onClick={() => scrollToDate(today, "smooth")}
-            className="h-9 px-3 border-white/10 bg-Secondary hover:bg-primary-light text-xs font-medium cursor-pointer inline-flex items-center gap-1.5"
+            className="h-9 px-3 border-white/10 bg-Secondary hover:bg-primary-light text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Crosshair className="size-3.5 shrink-0" />
             <span>Today</span>
@@ -392,9 +341,34 @@ export const GanttTimeline = ({
         </div>
       </div>
 
-      {/* Main Gantt Card (single clean horizontal scrollbar below rows) */}
-      {scheduled.length > 0 ? (
-        <div className="rounded-[12px] border border-white/10 bg-Secondary overflow-hidden min-w-0 flex flex-col">
+      {/* Main Content Area: Skeleton -> Error -> Empty -> Gantt Grid */}
+      {isLoading ? (
+        <GanttTimelineSkeletonFrame rows={6} />
+      ) : isError ? (
+        <InlineErrorState
+          title="Unable to load task timeline"
+          message={errorMessage}
+          onRetry={onRetry}
+        />
+      ) : activeCount === 0 ? (
+        <div className="rounded-[12px] border border-dashed border-white/15 bg-Secondary/60 px-6 py-14 text-center space-y-3 animate-fade-in-fast">
+          <SpotIllustration variant="empty-timeline" size={104} className="mx-auto" />
+          <h3 className="font-semibold">No tasks on your timeline yet</h3>
+          <p className="text-sm text-text-secondary max-w-md mx-auto">
+            Create a task with a start and due date to plan schedules, drag bars to shift
+            dates, and resize durations.
+          </p>
+          <Button
+            type="button"
+            onClick={() => openSheet("task")}
+            className="bg-Selected text-black hover:bg-Selected/90 font-semibold cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Plus className="size-4 shrink-0" stroke="#000" />
+            Add Task
+          </Button>
+        </div>
+      ) : scheduled.length > 0 ? (
+        <div className="rounded-[12px] border border-white/10 bg-Secondary overflow-hidden min-w-0 flex flex-col animate-fade-in-fast">
           <div
             ref={scrollRef}
             onWheel={handleWheel}
@@ -620,7 +594,11 @@ export const GanttTimeline = ({
         </div>
       ) : (
         <div className="rounded-[12px] border border-dashed border-white/15 bg-Secondary/60 px-6 py-12 text-center space-y-2.5">
-          <CalendarPlus className="size-8 mx-auto text-text-secondary" />
+          <SpotIllustration
+            variant={searchQuery.trim() ? "empty-search" : "empty-timeline"}
+            size={92}
+            className="mx-auto"
+          />
           <h4 className="font-semibold">
             {searchQuery.trim()
               ? `No scheduled tasks match "${searchQuery.trim()}"`
@@ -646,7 +624,7 @@ export const GanttTimeline = ({
       )}
 
       {/* Collapsible Unscheduled Section */}
-      {unscheduled.length > 0 && (
+      {!isLoading && !isError && unscheduled.length > 0 && (
         <div className="rounded-[12px] border border-white/10 bg-Secondary overflow-hidden">
           <button
             type="button"

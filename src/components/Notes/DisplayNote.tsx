@@ -7,6 +7,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Pen } from 'lucide-react';
 import React, { useEffect } from 'react';
+import { SkeletonText } from '../ui/skeleton';
 
 const DisplayNote = ({ note } : {note: noteType}) => {
 
@@ -28,8 +29,6 @@ const DisplayNote = ({ note } : {note: noteType}) => {
     }
   }, [editor, note.text_data]);
 
-  if (!editor) return null;
-
   return (
     <div className="bg-Secondary hover:bg-primary-light border border-white/5 hover:border-white/15 transition-colors w-full h-[300px] flex flex-col overflow-hidden rounded-[10px] shadow p-4 gap-2">
       <div className="flex items-center justify-between gap-2 shrink-0">
@@ -46,11 +45,13 @@ const DisplayNote = ({ note } : {note: noteType}) => {
         </button>
       </div>
 
-      {editor && (
+      {editor ? (
         <EditorContent
           editor={editor}
           className="prose dark:prose-invert max-w-none flex-1 min-h-0 overflow-hidden text-sm break-words"
         />
+      ) : (
+        <SkeletonText lines={5} lineHeight={12} lastLineWidth="45%" className="pt-1" />
       )}
     </div>
   );

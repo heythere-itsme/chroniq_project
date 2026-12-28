@@ -12,12 +12,16 @@ export const FormInput = <T extends FieldValues>({
   placeholder,
   type = "text",
   rightAdornment,
+  onFocusField,
+  onBlurField,
 }: {
   form: UseFormReturn<T>;
   name: Path<T>;
   placeholder: string;
   type?: string;
   rightAdornment?: React.ReactNode;
+  onFocusField?: () => void;
+  onBlurField?: () => void;
 }) => {
   return (
     <div className='space-y-1.5 w-full'>
@@ -33,6 +37,11 @@ export const FormInput = <T extends FieldValues>({
                   placeholder={placeholder}
                   type={type}
                   {...field}
+                  onFocus={onFocusField}
+                  onBlur={() => {
+                    field.onBlur();
+                    onBlurField?.();
+                  }}
                   className={cn(rightAdornment && "pr-10")}
                 />
                 {rightAdornment && (

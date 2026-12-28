@@ -19,22 +19,47 @@ export const checkSession = async (setIsLoggedIn: Dispatch<SetStateAction<boolea
   setIsLoggedIn(Boolean(session));
 };
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
+function withTimeout<T>(promise: PromiseLike<T>, ms = REQUEST_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("Request timed out. Please try again."));
+    }, ms);
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 export const useData = ({table, date} : {table: string; date: string}) => {
   const queryClient = useQueryClient()
   const channelId = useId();
   const channelRef = useRef<RealtimeChannel | null>(null);
 
-  const fetchMeets = async () => {
+  const fetchRows = async ({ signal }: { signal?: AbortSignal }) => {
     const supabase = createClient();
-    const { data, error } = await supabase.from(table).select("*").order(date, { ascending: true })
+    const req = supabase.from(table).select("*").order(date, { ascending: true });
+    const abortable =
+      signal && typeof req.abortSignal === "function" ? req.abortSignal(signal) : req;
+    const { data, error } = await withTimeout(abortable);
     if (error) throw error
     return data
   }
 
   const query = useQuery({
     queryKey: [table],
-    queryFn: fetchMeets,
-    staleTime: Infinity,
+    queryFn: fetchRows,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    placeholderData: (previous) => previous,
   })
 
   useEffect(() => {
@@ -64,13 +89,16 @@ export const useSSubTasks = ({Tid}: {Tid: string | undefined}) => {
   const channelId = useId();
   const channelRef = useRef<RealtimeChannel | null>(null);
 
-  const fetchSubTasks = async () => {
+  const fetchSubTasks = async ({ signal }: { signal?: AbortSignal }) => {
     const supabase = createClient();
-    const { data, error } = await supabase
+    const req = supabase
       .from("sub_tasks")
       .select("*")
       .eq('task_id', Tid)
       .order("end_date", { ascending: true });
+    const abortable =
+      signal && typeof req.abortSignal === "function" ? req.abortSignal(signal) : req;
+    const { data, error } = await withTimeout(abortable);
 
     if (error) throw error;
     return data;
@@ -80,7 +108,9 @@ export const useSSubTasks = ({Tid}: {Tid: string | undefined}) => {
     queryKey: ["sub_tasks", Tid],
     queryFn: fetchSubTasks,
     enabled: !!Tid,
-    staleTime: Infinity,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    placeholderData: (previous) => previous,
   });
 
   useEffect(() => {

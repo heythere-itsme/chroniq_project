@@ -149,7 +149,7 @@ export function getStatusStyle(task: taskType): {
       fillClass: "bg-Selected",
       dotClass: "bg-Selected",
       borderClass: "border-Selected/75",
-      strokeColor: "hsl(138, 61%, 42%)",
+      strokeColor: "rgba(93, 168, 122, 0.85)",
     };
   }
 
@@ -160,7 +160,7 @@ export function getStatusStyle(task: taskType): {
       fillClass: "bg-hold-accent",
       dotClass: "bg-hold-accent",
       borderClass: "border-hold-accent/70",
-      strokeColor: "rgba(254, 231, 92, 0.85)",
+      strokeColor: "rgba(210, 162, 86, 0.85)",
     };
   }
 
@@ -171,7 +171,7 @@ export function getStatusStyle(task: taskType): {
       fillClass: "bg-alert-accent",
       dotClass: "bg-alert-accent",
       borderClass: "border-alert-accent/70",
-      strokeColor: "rgba(237, 66, 69, 0.85)",
+      strokeColor: "rgba(201, 111, 107, 0.85)",
     };
   }
 
@@ -181,7 +181,7 @@ export function getStatusStyle(task: taskType): {
     fillClass: "bg-block-accent",
     dotClass: "bg-block-accent",
     borderClass: "border-block-accent/70",
-    strokeColor: "rgba(153, 170, 181, 0.85)",
+    strokeColor: "rgba(142, 151, 148, 0.85)",
   };
 }
 

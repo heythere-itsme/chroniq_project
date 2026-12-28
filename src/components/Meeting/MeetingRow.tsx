@@ -59,22 +59,22 @@ export const MeetingRowOver = ({ data } : {data: meetingType}) => {
           {data.priority == "High" && (
             <Tags
               name="High"
-              color="rgba(42,172,82,.3)"
-              dotcolor="hsl(120, 60%, 50%)"
+              color="rgba(93, 168, 122, 0.18)"
+              dotcolor="#5da87a"
             />
           )}
           {data.priority == "Medium" && (
             <Tags
               name="Medium"
-              color="rgba(254, 200, 92, .3)"
-              dotcolor="hsl(39, 60%, 50%)"
+              color="rgba(149, 135, 201, 0.18)"
+              dotcolor="#9587c9"
             />
           )}
           {data.priority == "Low" && (
             <Tags
               name="Low"
-              color="rgba(254,231,92,.3)"
-              dotcolor="hsl(60, 60%, 50%)"
+              color="rgba(210, 162, 86, 0.18)"
+              dotcolor="#d2a256"
             />
           )}
 
@@ -134,22 +134,22 @@ export const MeetingRowList = ({ data }: { data: meetingType }) => {
           {data.priority == "High" && (
             <Tags
               name="High"
-              color="rgba(42,172,82,.3)"
-              dotcolor="hsl(120, 60%, 50%)"
+              color="rgba(93, 168, 122, 0.18)"
+              dotcolor="#5da87a"
             />
           )}
           {data.priority == "Medium" && (
             <Tags
               name="Medium"
-              color="rgba(254, 200, 92, .3)"
-              dotcolor="hsl(39, 60%, 50%)"
+              color="rgba(149, 135, 201, 0.18)"
+              dotcolor="#9587c9"
             />
           )}
           {data.priority == "Low" && (
             <Tags
               name="Low"
-              color="rgba(254,231,92,.3)"
-              dotcolor="hsl(60, 60%, 50%)"
+              color="rgba(210, 162, 86, 0.18)"
+              dotcolor="#d2a256"
             />
           )}
         </div>

@@ -6,6 +6,7 @@ import { addDays, differenceInCalendarDays, format } from "date-fns";
 import { AlertTriangle, GripVertical } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { emitMascot, useMascotStore } from "@/lib/utils/mascotStore";
 import {
   formatRangeLabel,
   getStatusStyle,
@@ -92,6 +93,7 @@ export const GanttBar = ({
       previewEnd: range.end,
     };
     setPreview({ start: range.start, end: range.end, mode });
+    emitMascot("gantt:drag_start");
   };
 
   const updateDrag = (e: React.PointerEvent<HTMLElement>) => {
@@ -141,7 +143,12 @@ export const GanttBar = ({
     setPreview(null);
     onPreviewChange?.(task.id, null);
 
-    if (cancelled) return;
+    if (cancelled) {
+      if (useMascotStore.getState().mood === "focused") {
+        useMascotStore.getState().setMood("idle");
+      }
+      return;
+    }
 
     const changed =
       d.previewStart.getTime() !== d.origStart.getTime() ||
@@ -149,8 +156,13 @@ export const GanttBar = ({
 
     if (changed) {
       onCommitDates(task, d.previewStart, d.previewEnd);
-    } else if (!d.moved && d.mode === "move") {
-      onOpen(task);
+    } else {
+      if (useMascotStore.getState().mood === "focused") {
+        useMascotStore.getState().setMood("idle");
+      }
+      if (!d.moved && d.mode === "move") {
+        onOpen(task);
+      }
     }
   };
 

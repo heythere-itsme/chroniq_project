@@ -27,6 +27,7 @@ import Image from "next/image";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Skeleton } from "../ui/skeleton";
+import { emitMascot, useMascotStore } from "@/lib/utils/mascotStore";
 
 const formatDayDivider = (date: Date) => {
   if (isToday(date)) return "Today";
@@ -147,6 +148,7 @@ const ChatArea = ({
 
       setIsLoading(false);
       if (error) {
+        emitMascot("api:error");
         setLoadError(error);
         return;
       }
@@ -261,6 +263,7 @@ const ChatArea = ({
 
     sendingRef.current = true;
     setIsSending(true);
+    emitMascot("chat:thinking");
 
     const clientId = existingClientId ?? `temp-${nanoid()}`;
     const optimistic: UIMessage = {
@@ -299,10 +302,15 @@ const ChatArea = ({
               : m
           )
         );
+        emitMascot("api:error");
         toast.error(error ?? "Failed to send message.");
         return;
       }
 
+      if (useMascotStore.getState().mood === "thinking") {
+        useMascotStore.getState().clearComment();
+        useMascotStore.getState().setMood("idle");
+      }
       setMessages((prev) =>
         mergeMessages(prev, { ...data, clientId, status: "sent" })
       );

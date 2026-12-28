@@ -38,7 +38,7 @@ const RootLayout = ({children,} : {children: React.ReactNode}) => {
           {children}
           </QueryProvider>
           </main>
-        <Toaster richColors position='bottom-right' />
+        <Toaster richColors position='top-center' />
       </body>
     </html>
   )

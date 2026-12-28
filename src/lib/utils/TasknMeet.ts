@@ -6,6 +6,7 @@ import { createClient } from "../supabase/client";
 import type { meetingType, SubTask, taskType } from "@/index";
 import { formatSeconds } from "@/components/Timer/Segment";
 import type { QueryClient } from "@tanstack/react-query";
+import { emitMascot } from "./mascotStore";
 
 const stripSubTaskId = (subTask: SubTask) => {
   const { sub_task_title, task_description, end_date, is_completed, priority } =
@@ -199,8 +200,21 @@ const handleCheck = async ({
     .eq("id", task.id);
 
   if (error) {
+    emitMascot("api:error");
     toast.error(error.message);
     return;
+  }
+
+  if (table === "tasks" && !task.is_completed) {
+    const cachedTasks = query.getQueryData<taskType[]>(["tasks"]);
+    const remainingActive = (cachedTasks ?? []).filter(
+      (t) => !t.is_deleted && !t.is_completed && t.id !== task.id
+    );
+    if (cachedTasks && remainingActive.length === 0) {
+      emitMascot("task:complete_all", { force: true });
+    } else {
+      emitMascot("task:complete");
+    }
   }
 
   query.invalidateQueries({ queryKey: [table] });
@@ -231,10 +245,14 @@ const handleDelete = async ({
 
   if (error) {
     console.error(error, "Delete");
+    emitMascot("api:error");
     toast.error(`Error updating item: ${error.message}`);
     return;
   }
 
+  if (table === "tasks" && !data.is_deleted) {
+    emitMascot("task:delete");
+  }
   toast.success(data.is_deleted ? "Restored" : "Moved to Trash");
   query.invalidateQueries({ queryKey: [table] });
 };

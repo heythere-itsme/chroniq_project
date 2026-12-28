@@ -9,15 +9,17 @@ type TimelineProps = {
   tasks: taskType[];
   isLoading?: boolean;
   isError?: boolean;
+  errorMessage?: string;
   onRetry?: () => void;
 };
 
-const Timeline = ({ tasks, isLoading, isError, onRetry }: TimelineProps) => {
+const Timeline = ({ tasks, isLoading, isError, errorMessage, onRetry }: TimelineProps) => {
   return (
     <GanttTimeline
       tasks={tasks}
       isLoading={isLoading}
       isError={isError}
+      errorMessage={errorMessage}
       onRetry={onRetry}
     />
   );

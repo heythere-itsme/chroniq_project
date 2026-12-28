@@ -14,9 +14,18 @@ import Attended from "./Attended";
 import Overview from "./Overview";
 import { useSheetStore } from "@/lib/utils/SheetContext";
 import SheetContainer from "@/components/task/SheetContainer";
+import { InlineErrorState, LoadingRegion, SyncIndicator } from "@/components/ui/async-state";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const MeetingTab = () => {
-  const { data: meetings = [] } = useData({
+  const {
+    data: meetings = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useData({
     table: "meetings",
     date: "date_time",
   });
@@ -27,19 +36,50 @@ const MeetingTab = () => {
   >("Overview");
 
   const TabData = [
-    { name: "Overview", icon: <ClipboardList size={20} /> },
-    { name: "Upcoming", icon: <CalendarClock size={20} /> },
-    { name: "Attended", icon: <CalendarCheck size={20} /> },
+    { name: "Overview", icon: <ClipboardList size={16} /> },
+    { name: "Upcoming", icon: <CalendarClock size={16} /> },
+    { name: "Attended", icon: <CalendarCheck size={16} /> },
   ];
 
   const renderTab = () => {
+    if (isLoading) {
+      return (
+        <LoadingRegion label="Loading meetings..." className="pt-4 space-y-2.5">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-[8px] px-4 py-3 bg-Secondary border border-white/5 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton height={14} width={idx % 2 === 0 ? "45%" : "36%"} />
+                <Skeleton width={130} height={13} />
+              </div>
+              <Skeleton height={12} width="55%" />
+            </div>
+          ))}
+        </LoadingRegion>
+      );
+    }
+
+    if (isError) {
+      return (
+        <div className="pt-4">
+          <InlineErrorState
+            title="Unable to load meetings"
+            message={error instanceof Error ? error.message : undefined}
+            onRetry={() => refetch()}
+          />
+        </div>
+      );
+    }
+
     switch (currentTab) {
       case "Upcoming":
-        return <Upcoming meet={meetings} />;
+        return <div className="animate-fade-in-fast"><Upcoming meet={meetings} /></div>;
       case "Attended":
-        return <Attended meet={meetings} />;
+        return <div className="animate-fade-in-fast"><Attended meet={meetings} /></div>;
       case "Overview":
-        return <Overview meet={meetings} />;
+        return <div className="animate-fade-in-fast"><Overview meet={meetings} /></div>;
     }
   };
 
@@ -59,15 +99,15 @@ const MeetingTab = () => {
             />
           ))}
         </div>
-        <div className="flex shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <SyncIndicator isSyncing={!isLoading && isFetching} />
           <ButtonComponent
             name="New"
             type="add"
             compo={
               <PlusSquare
                 strokeWidth={2}
-                size={20}
-                enableBackground={"#FFFFFF"}
+                size={18}
               />
             }
             onClick={() => {

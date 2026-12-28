@@ -5,6 +5,7 @@ import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.
 import { LogInSchema, SignUpSchema } from "./FormSchemas";
 import { customAlphabet} from "nanoid";
 import { toast } from "sonner";
+import { emitMascot } from "./mascotStore";
 
 const HandleSignUpSubmit = async ({
   data,
@@ -28,12 +29,14 @@ const HandleSignUpSubmit = async ({
     });
 
     if (authError) {
+      emitMascot("login:error", { force: true });
       toast.error(authError.message);
       return;
     }
 
     const userId = authData.user?.id;
     if (!userId) {
+      emitMascot("login:error", { force: true });
       toast.error("Error");
       return;
     }
@@ -51,10 +54,12 @@ const HandleSignUpSubmit = async ({
     );
 
     if (insertError) {
+      emitMascot("login:error", { force: true });
       toast.error("Error. Please try again.");
       return;
     }
 
+    emitMascot("login:success", { force: true });
     toast.success("Sign up successful! Redirecting...");
     router.push("/u/home");
   };
@@ -76,11 +81,13 @@ const HandleLogInSubmit = async ({
     });
 
     if (error) {
+      emitMascot("login:error", { force: true });
       toast.error(error.message || "Failed to sign in");
       console.error("Login error:", error.message);
       return;
     }
 
+    emitMascot("login:success", { force: true });
     toast.success("Logged in successfully!");
     router.push("/u/home");
   };

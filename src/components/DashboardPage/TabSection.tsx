@@ -1,11 +1,10 @@
 "use client";
-import Board from "@/app/u/(dashboard)/task/Board";
 import Completed from "@/app/u/(dashboard)/task/Completed";
 import Overview from "@/app/u/(dashboard)/task/Overview";
-import Timeline from "@/app/u/(dashboard)/task/Timeline";
+import List from "@/app/u/(dashboard)/task/List";
+import dynamic from "next/dynamic";
 import React, { useState } from "react";
 import { TabDash } from "./dash-tabs";
-import List from "@/app/u/(dashboard)/task/List";
 import { useData } from "@/lib/(fetchings)/fetchClient";
 import {
   ChartNoAxesGantt,
@@ -17,53 +16,96 @@ import {
 } from "lucide-react";
 import { ButtonComponent } from "./dashHandle-button";
 import { useSheetStore } from "@/lib/utils/SheetContext";
+import { SyncIndicator } from "../ui/async-state";
+import {
+  GanttTimelineSkeletonFrame,
+  TaskBoardColumnsSkeleton,
+} from "../task/TaskSkeletons";
+import { emitMascot } from "@/lib/utils/mascotStore";
+
+const Board = dynamic(() => import("@/app/u/(dashboard)/task/Board"), {
+  loading: () => (
+    <div className="pt-3 space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold leading-none">Task Board</h3>
+      </div>
+      <TaskBoardColumnsSkeleton />
+    </div>
+  ),
+});
+
+const Timeline = dynamic(() => import("@/app/u/(dashboard)/task/Timeline"), {
+  loading: () => (
+    <div className="pt-3 space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold leading-none">Timeline</h3>
+      </div>
+      <GanttTimelineSkeletonFrame rows={6} />
+    </div>
+  ),
+});
+
 type TaskTab = "Overview" | "List" | "Board" | "Timeline" | "Completed";
 
 const TabSection = () => {
   const TabData: Array<{ name: TaskTab; icon: React.JSX.Element }> = [
-    { name: "Overview", icon: <LayoutDashboard size={20} /> },
-    { name: "List", icon: <ListChecks size={20} /> },
-    { name: "Board", icon: <Kanban size={20} /> },
-    { name: "Timeline", icon: <ChartNoAxesGantt size={20} /> },
-    { name: "Completed", icon: <CheckCheck size={20} /> },
+    { name: "Overview", icon: <LayoutDashboard size={16} /> },
+    { name: "List", icon: <ListChecks size={16} /> },
+    { name: "Board", icon: <Kanban size={16} /> },
+    { name: "Timeline", icon: <ChartNoAxesGantt size={16} /> },
+    { name: "Completed", icon: <CheckCheck size={16} /> },
   ];
 
   const {
     data: tasks = [],
     isLoading,
+    isFetching,
     isError,
+    error,
     refetch,
   } = useData({ table: "tasks", date: "end_date" });
 
   const { openSheet } = useSheetStore();
   const [currentTab, setCurrentTab] = useState<TaskTab>("Overview");
 
+  const errorMessage = error instanceof Error ? error.message : undefined;
+  const hasLoadedOnce = !isLoading;
+
   const renderTab = () => {
+    const sharedProps = {
+      tasks,
+      isLoading,
+      isError,
+      errorMessage,
+      onRetry: () => refetch(),
+    };
+
     switch (currentTab) {
       case "Overview":
-        return <Overview tasks={tasks} />;
+        return <Overview {...sharedProps} />;
       case "List":
-        return <List tasks={tasks} />;
+        return <List {...sharedProps} />;
       case "Board":
-        return (
-          <Board
-            tasks={tasks}
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => refetch()}
-          />
-        );
+        return <Board {...sharedProps} />;
       case "Timeline":
-        return (
-          <Timeline
-            tasks={tasks}
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => refetch()}
-          />
-        );
+        return <Timeline {...sharedProps} />;
       case "Completed":
-        return <Completed tasks={tasks} />;
+        return <Completed {...sharedProps} />;
+    }
+  };
+
+  const handleTabClick = (name: TaskTab) => {
+    setCurrentTab(name);
+    if (!isLoading && !isError) {
+      const activeTasks = tasks.filter((t) => !t.is_deleted);
+      if (name === "Timeline") {
+        const scheduledCount = activeTasks.filter((t) => t.start_date && t.end_date).length;
+        if (scheduledCount <= 1) {
+          emitMascot("nav:timeline");
+        }
+      } else if (name === "Board" && activeTasks.length === 0) {
+        emitMascot("nav:board");
+      }
     }
   };
 
@@ -80,16 +122,17 @@ const TabSection = () => {
               key={name}
               name={name}
               isActive={currentTab === name}
-              Click={() => setCurrentTab(name)}
+              Click={() => handleTabClick(name)}
               compo={icon}
             />
           ))}
         </div>
-        <div className="flex shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <SyncIndicator isSyncing={hasLoadedOnce && isFetching} />
           <ButtonComponent
             name="New"
             type="add"
-            compo={<PlusSquare strokeWidth={2} size={20} enableBackground={'#FFFFFF'} />}
+            compo={<PlusSquare strokeWidth={2} size={18} />}
             onClick={() => {
               openSheet("task");
             }}

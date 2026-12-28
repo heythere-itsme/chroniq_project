@@ -5,6 +5,8 @@ import { TaskRowOverview } from "../task/taskrowOver";
 import { MeetingRowOver } from "../Meeting/MeetingRow";
 import { isToday, parseISO } from "date-fns";
 import { meetingType, taskType } from "@/index";
+import { InlineErrorState, LoadingRegion, SyncIndicator } from "../ui/async-state";
+import { Skeleton } from "../ui/skeleton";
 
 const config = {
   task: {
@@ -91,9 +93,17 @@ export const CardHeader = ({
 export const CardContent = ({
   data,
   type,
+  isLoading = false,
+  isError = false,
+  errorMessage,
+  onRetry,
 }: {
   data: taskType[] | meetingType[];
   type: "task" | "meeting";
+  isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
 }) => {
   const filteredItems =
     type === "task"
@@ -102,18 +112,44 @@ export const CardContent = ({
 
   return (
     <div className="max-h-84 bg-[hsl(120,2%,15%)] rounded-b-[10px] border-[1.5px] border-[hsl(0,0%,20%)]">
-      <div className="mx-5 mt-3 space-y-2 overflow-y-auto max-h-76 min-h-10 mb-3">
-        {type === "task"
-          ? (filteredItems as taskType[]).map((item) => (
+      <div className="mx-4 sm:mx-5 my-3 space-y-2 overflow-y-auto max-h-76 min-h-16">
+        {isLoading ? (
+          <LoadingRegion label={`Loading ${type}s...`} className="space-y-2">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="rounded-[8px] px-4 py-3 bg-Secondary border border-white/5 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton height={14} width={i % 2 === 0 ? "50%" : "38%"} />
+                  <Skeleton width={110} height={13} />
+                </div>
+                <Skeleton height={12} width="65%" />
+              </div>
+            ))}
+          </LoadingRegion>
+        ) : isError ? (
+          <InlineErrorState
+            title={`Unable to load ${type}s`}
+            message={errorMessage}
+            onRetry={onRetry}
+          />
+        ) : filteredItems.length === 0 ? (
+          <p className="mx-auto w-fit py-4 text-sm text-text-secondary animate-fade-in-fast">
+            Nothing here yet — feel free to create a new {type}.
+          </p>
+        ) : type === "task" ? (
+          <div className="space-y-2 animate-fade-in-fast">
+            {(filteredItems as taskType[]).map((item) => (
               <TaskRowOverview data={item} key={item.id} />
-            ))
-          : (filteredItems as meetingType[]).map((item) => (
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2 animate-fade-in-fast">
+            {(filteredItems as meetingType[]).map((item) => (
               <MeetingRowOver data={item} key={item.id} />
             ))}
-        {filteredItems.length === 0 && (
-          <h4 className="mx-auto w-fit font-semibold">
-            ! Feel Free to create new
-          </h4>
+          </div>
         )}
       </div>
     </div>
@@ -122,12 +158,31 @@ export const CardContent = ({
 
 const HomeCard = ({ type }: { type: "task" | "meeting" }) => {
   const { table, dateColumn } = config[type];
-  const { data: data = [] } = useData({ table: table, date: dateColumn });
+  const {
+    data: data = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useData({ table: table, date: dateColumn });
 
   return (
-    <div className="w-full min-w-0">
+    <div className="w-full min-w-0 relative">
       <CardHeader data={data} type={type} />
-      <CardContent data={data} type={type} />
+      {!isLoading && isFetching && (
+        <div className="absolute top-2 right-2">
+          <SyncIndicator isSyncing label="Syncing" />
+        </div>
+      )}
+      <CardContent
+        data={data}
+        type={type}
+        isLoading={isLoading}
+        isError={isError}
+        errorMessage={error instanceof Error ? error.message : undefined}
+        onRetry={() => refetch()}
+      />
     </div>
   );
 };

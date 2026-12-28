@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { Suspense } from 'react'
+import { Skeleton } from '../ui/skeleton';
 import UserDetails from './user-details'
 import DashButton from './dash-Button'
 import { BellRing, Calendar, ClipboardList, ClockFading, Home, MessageSquare, Phone, StickyNote, Trash,} from 'lucide-react';
@@ -69,7 +70,19 @@ const DashboardSidebar = () => {
         </nav>
       </div>
       <div className='space-y-2.5 border-t border-white/10 pt-3 mt-4'>
-        <UserDetails />
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-2.5 px-3 py-2 rounded-[8px] border border-white/10 bg-primary-light/60" aria-hidden="true">
+              <Skeleton width={32} height={32} rounded="circle" />
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <Skeleton height={12} width="70%" />
+                <Skeleton height={10} width="45%" />
+              </div>
+            </div>
+          }
+        >
+          <UserDetails />
+        </Suspense>
         <LogoutBut />
       </div>
     </aside>
